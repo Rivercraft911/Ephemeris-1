@@ -24,13 +24,13 @@ struct ColdSearch {
 
 constexpr ColdSearch cold_search(unsigned index) {
 #if defined(EPHEMERIS_COMPACT_SURVEY) && defined(EPHEMERIS_GROUND_SEARCH)
-    // Give faint signals a second look on fresh samples before widening
+    // Recheck faint signals on fresh samples before widening
     // the band. Each inner pass costs 50 short inverse FFTs per PRN.
-    if (index < 96)
-        return {1u + index % 32, index < 64 ? 6000.f : 12000.f, Sweep::paired};
+    if (index < 160)
+        return {1u + index % 32, index < 128 ? 6000.f : 12000.f, Sweep::paired};
     // Interleave the sensitive ground search with a wide single dwell.
-    if (index < 160) {
-        const unsigned prn = 1 + (index - 96)/2;
+    if (index < 224) {
+        const unsigned prn = 1 + (index - 160)/2;
         if (index & 1u) return {prn, 70000.f, Sweep::single};
         return {prn, 12000.f, Sweep::full};
     }
@@ -258,7 +258,7 @@ bool Receiver::work_acquisition() {
 #if defined(EPHEMERIS_COMPACT_SURVEY) && defined(EPHEMERIS_GROUND_SEARCH)
         // An empty inner band can mean a large receiver clock offset. Go
         // straight to the full-resolution and ±70 kHz searches in that case.
-        if (search_index_ == 32 && !used) search_index_ = 96;
+        if (search_index_ == 32 && !used) search_index_ = 160;
 #endif
         do {
             const auto search = cold_search(search_index_++);

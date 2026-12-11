@@ -596,19 +596,27 @@ bool Confirmation::add(const Epoch& fresh) {
             const auto lo=mixer[carrier>>24];
             const int i=x.i*lo.i+x.q*lo.q, q=x.q*lo.i-x.i*lo.q;
             energy+=x.i*x.i+x.q*x.q;
-            auto replica=cp;
-            for (int lag=0;lag<9;++lag) {
-                const int c=code_[replica>>22];
-                si[lag]+=i*c; sq[lag]+=q*c;
-                replica+=chip_unit/4;
-                if (replica>=code_period) replica-=code_period;
-            }
+            // Nine quarter-chip taps span exactly two boundaries. Add
+            // the first sign and the two changes, then prefix-sum once
+            // per dwell instead of multiplying by nine signs per sample.
+            const unsigned chip = cp >> 22;
+            const unsigned edge = 4 - ((cp >> 20) & 3);
+            const int a = code_[chip];
+            const int b = code_[chip+1 < code_length ? chip+1 : 0];
+            const int c = code_[chip+2 < code_length ? chip+2 : chip+2-code_length];
+            si[0] += i*a; sq[0] += q*a;
+            si[edge] += i*(b-a); sq[edge] += q*(b-a);
+            si[edge+4] += i*(c-b); sq[edge+4] += q*(c-b);
             cp+=cstep;
             if (cp>=code_period) cp-=code_period;
             carrier+=step;
         }
         const float weight=energy ? 1.f/(127.f*127.f*energy) : 0;
         for (int lag=0;lag<9;++lag) {
+            if (lag) {
+                si[lag] += si[lag-1];
+                sq[lag] += sq[lag-1];
+            }
             auto& score=power_[9*f+lag];
             score+=weight*(float(si[lag])*si[lag]+float(sq[lag])*sq[lag]);
             if (dwells_==4 && score/4>best_.metric) {

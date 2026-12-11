@@ -397,6 +397,41 @@ void compact_survey_oracle(s::Acquisition& acq) {
 }
 #endif
 
+void confirmation_oracle() {
+    // At zero Doppler each sample advances one quarter-chip. Start the
+    // nine taps one chip before the C/A seam and make each one win in turn.
+    const auto code = reference_code(17);
+    constexpr int period = 4*s::code_length;
+    for (int tap=0; tap<9; ++tap) {
+        s::Detection seed{};
+        seed.prn=17;
+        seed.detected=true;
+        s::Confirmation confirm;
+        confirm.start(seed);
+        double metric=0;
+        for (int ms=1; ms<=4; ++ms) {
+            s::Epoch e{};
+            e.first_sample = ms*s::raw_per_ms;
+            int i=0, q=0, energy=0;
+            for (int n=0; n<period; ++n) {
+                const int c = code[((n+period+tap-4)%period)/4];
+                auto& sample = e.samples[n];
+                sample.i = c*(2+n%3);
+                sample.q = c*(ms%2 ? -1 : 1) + n%5-2;
+                i += c*sample.i;
+                q += c*sample.q;
+                energy += sample.i*sample.i+sample.q*sample.q;
+            }
+            metric += (double(i)*i+double(q)*q)/(4.*energy);
+            require(confirm.add(e) == (ms==4), "four direct confirmation dwells");
+        }
+        const auto found=confirm.best();
+        require(found.detected && found.doppler_hz==0 &&
+                circular_error(found.code_phase_chips,(tap-4)*.25)<1e-6 &&
+                std::abs(found.metric-metric)<.003, "quarter-chip confirmation matches direct sums");
+    }
+}
+
 void tracking_tests(s::Acquisition& acq, Sat sat) {
     Source source(sat,0.6);
     auto e=source.epoch(0);
@@ -701,6 +736,7 @@ int main(int argc,char** argv) {
     if (argc==2 && std::strcmp(argv[1],"--sweep")==0) { sensitivity_run();return 0; }
     if (argc==2 && std::strcmp(argv[1],"--bench")==0) { benchmark();return 0; }
     format_tests();
+    confirmation_oracle();
     common_clock_doppler();
     stale_search(-90.,true);
     stale_search(+90.,true);
