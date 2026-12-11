@@ -91,7 +91,8 @@ class Display:
             self.position = xyz
         except (ValueError, OverflowError):
             return "No fix | invalid receiver record"
-        return (f"Fix | lat {lat:.7f}° | lon {lon:.7f}° | ellipsoid {height:.2f} m"
+        label = "Fix | weak geometry" if pdop >= 10 else "Fix"
+        return (f"{label} | lat {lat:.7f}° | lon {lon:.7f}° | ellipsoid {height:.2f} m"
                 f" | {sv} SV | PDOP {pdop:.2f} | sample time {sample / RATE:.1f} s")
 
     def expire(self, now):
@@ -170,6 +171,45 @@ def score_site(lines, reference):
                 p95=np.percentile(errors, 95, axis=0) if errors else None)
 
 
+def read_stats(port):
+    """Status reports can arrive between a stats request and its reply."""
+    required = {"blocks", "missed", "fifo_stalls", "clock_timeouts", "clock_alive",
+                "uptime_us", "iq_vary"}
+    for _ in range(3):
+        port.write(b"stats\n")
+        deadline = time.monotonic() + .5
+        while time.monotonic() < deadline:
+            line = port.read_until(b"\n", 512)
+            if not line.startswith(b"#stats ") or not line.endswith(b"\n"):
+                continue
+            fields = dict(part.split("=", 1) for part in line.decode("ascii").split()[1:])
+            if not required.issubset(fields):
+                raise ValueError("Capture counters missing. Load the current ground receiver firmware.")
+            return {k: int(fields[k]) for k in required}
+    raise ValueError("No stats reply. Check that the Pico is running the live receiver.")
+
+
+def check_capture(before, after):
+    if before["clock_alive"] != 1 or after["clock_alive"] != 1:
+        raise ValueError("No continuous sample clock on GP6. Check front-end power and J2 pin 9.")
+    elapsed = (after["uptime_us"] - before["uptime_us"]) / 1e6
+    blocks = after["blocks"] - before["blocks"]
+    if elapsed <= 0 or blocks < 0:
+        raise ValueError("Receiver restarted during the check. Run it again.")
+    for key in ("missed", "fifo_stalls", "clock_timeouts"):
+        if after[key] != before[key]:
+            raise ValueError(f"Capture interrupted | {key} changed from {before[key]} to {after[key]}")
+    rate = blocks / elapsed
+    if not 990 <= rate <= 1010:
+        raise ValueError(f"Unexpected sample rate | {rate:.1f} blocks/s, expected about 1000")
+    varying = before["iq_vary"] | after["iq_vary"]
+    pins = ("GP2 Q magnitude", "GP3 Q sign", "GP4 I magnitude", "GP5 I sign")
+    quiet = [pin for bit, pin in enumerate(pins) if not varying & (1 << bit)]
+    if quiet:
+        raise ValueError("No transitions in either sample block on " + ", ".join(quiet))
+    return f"Capture OK | {rate:.1f} blocks/s | GP2–GP5 toggling | no new capture losses"
+
+
 class Terminal:
     def __init__(self):
         self.width = 0
@@ -194,9 +234,12 @@ def main():
     source.add_argument("--port", help="USB serial port (default: find a single Ephemeris 1)")
     source.add_argument("--replay", type=Path, help="read a saved receiver CSV instead of USB")
     cli.add_argument("--record", type=Path, help="save USB status to a new local file")
+    cli.add_argument("--check", action="store_true", help="check USB, sample clock and I/Q activity, then exit")
     cli.add_argument("--reference", nargs=3, type=float, metavar=("LAT_DEG", "LON_DEG", "HEIGHT_M"),
                      help="score a replay against a known WGS 84 antenna position")
     args = cli.parse_args()
+    if args.check and (args.replay or args.record):
+        cli.error("--check requires live USB without --record")
     if args.replay and args.record:
         cli.error("--record requires USB input")
     if args.reference and not args.replay:
@@ -231,6 +274,11 @@ def main():
             device = ports[0]
         with ExitStack() as stack:
             port = stack.enter_context(serial.Serial(device, 115200, timeout=0.2))
+            if args.check:
+                before = read_stats(port)
+                time.sleep(1)
+                print(check_capture(before, read_stats(port)))
+                return 0
             log = stack.enter_context(args.record.open("xb", buffering=0)) if args.record else None
             terminal.show("Waiting for receiver status")
             watch(port, display, terminal.show, log)

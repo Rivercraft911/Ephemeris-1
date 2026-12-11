@@ -7,7 +7,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from ground_fix import Display, geodetic, score_site, watch
+from ground_fix import Display, check_capture, geodetic, read_stats, score_site, watch
 from iqio import RATE
 
 
@@ -22,6 +22,38 @@ def record(sequence, sample=None, gaps=0, valid=1, x=6378137):
 
 
 class GroundFix(unittest.TestCase):
+    def test_capture_check(self):
+        class Port:
+            def write(self, request):
+                self.request = request
+
+            lines = iter([b"#diagnostic\n", b"1,0,0\n", b"#stats blocks=50 missed=2 fifo_stalls=0 "
+                          b"clock_timeouts=0 clock_alive=1 iq_vary=7 uptime_us=1000000\n"])
+
+            def read_until(self, suffix, limit):
+                return next(self.lines)
+
+        port = Port()
+        start = read_stats(port)
+        self.assertEqual(port.request, b"stats\n")
+        end = dict(start, blocks=1050, uptime_us=2000000, iq_vary=8)
+        self.assertIn("Capture OK", check_capture(start, end))
+        for change, message in [
+            (dict(clock_alive=0), "GP6"), (dict(iq_vary=7), "GP5 I sign"),
+            (dict(blocks=550), "sample rate"), (dict(uptime_us=20), "restarted"),
+            (dict(fifo_stalls=1), "stalls"), (dict(clock_timeouts=1), "timeouts"),
+            (dict(missed=3), "missed")
+        ]:
+            with self.assertRaisesRegex(ValueError, message):
+                check_capture(start, dict(end, **change))
+
+    def test_weak_geometry_is_marked_but_still_scored(self):
+        view = Display()
+        view.update(HEADER, 0)
+        self.assertNotIn("weak geometry", view.update(record(1), 1))
+        self.assertIn("weak geometry", view.update(record(2).replace("2.1", "23.6"), 2))
+        self.assertIsNotNone(view.position)
+
     def test_geodetic(self):
         for xyz, llh in [
             ((6378137, 0, 0), (0, 0, 0)),
