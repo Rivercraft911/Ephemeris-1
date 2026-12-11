@@ -59,13 +59,17 @@ public:
     // Freeze one millisecond of data. Bin spacing is 2.046 MHz / 4096 (499.51 Hz).
     // Edges are rounded OUTWARD to bins. A new start discards unfinished work.
     bool start(const Epoch& epoch, unsigned prn, float lo_hz = -70000, float hi_hz = 70000);
-    // One search dwell. The flight profile can use a periodic 1024-point grid.
+    // A compact survey uses a periodic 1024-point grid. A ground search
+    // can add a second 1 ms observation before scanning begins.
     bool start_survey(const Epoch& epoch, unsigned prn, float lo_hz, float hi_hz);
-    bool step_survey(unsigned work_units = 1);
+    bool step_survey(unsigned work_units = 1); // up to four short inverse FFTs per unit
+#ifdef EPHEMERIS_COMPACT_SURVEY
+    bool add_survey_dwell(const Epoch&);
+#endif
     static constexpr unsigned max_dwells = 4;
     bool add_dwell(const Epoch&); // before first step; disjoint epochs within 100 ms
     unsigned dwells() const { return dwells_; }
-    bool step(unsigned max_transforms = 1); // at most one inverse FFT per work unit
+    bool step(unsigned max_transforms = 1); // one full inverse FFT per unit, or dispatch to step_survey
     Detection best() const { return best_; }
 private:
     bool begin_search(const Epoch&, unsigned prn, float lo_hz, float hi_hz);
@@ -76,7 +80,7 @@ private:
     std::array<float, samples_per_ms/2> power_{};
     std::array<IQf, fft_length> replica_{}, work_{};
     unsigned dwells_{}, current_dwell_{};
-    bool scanning_{};
+    bool scanning_{}, survey_{};
     int bin_{}, last_bin_{-1};
     Detection best_{};
     unsigned cached_prn_{};

@@ -71,6 +71,8 @@ void handoff(const Packed& packed, Handoff condition) {
     // Hold the last of the four fresh confirmation dwells before handoff.
 #if defined(EPHEMERIS_FLIGHT_SURVEY) && !defined(EPHEMERIS_GROUND_SEARCH)
     constexpr unsigned search_dwells = 1;
+#elif defined(EPHEMERIS_COMPACT_SURVEY)
+    constexpr unsigned search_dwells = 2;
 #else
     constexpr unsigned search_dwells = 4;
 #endif
@@ -120,12 +122,12 @@ void parallel_tracking() {
     unsigned jobs = 0;
     // The physical doorbell can interrupt a transform at any instruction.
     // Exercise overlapping search and tracking calls under native TSan. Stay
-    // below a single compact survey (at least 46 work units for ±45 kHz)
+    // below a single compact survey (13 work units for two ±6 kHz dwells)
     // so acquisition cannot seed a channel on the dual receiver alone.
     std::atomic<bool> search_done{false};
     std::thread search([&] {
         unsigned steps = 0;
-        while (steps < 32 && !search_done.load(std::memory_order_acquire)) {
+        while (steps < 12 && !search_done.load(std::memory_order_acquire)) {
             if (dual->work_acquisition()) ++steps;
             else std::this_thread::yield();
         }
@@ -192,7 +194,11 @@ void parallel_tracking() {
     worker.join();
     search_done.store(true, std::memory_order_release);
     search.join();
+#if defined(EPHEMERIS_COARSE_TRACKING) && defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+    assert(jobs == 880); // Four, six and eight channels plus a second job to pack the full bank.
+#else
     assert(jobs == 660);
+#endif
 }
 }
 int main() {

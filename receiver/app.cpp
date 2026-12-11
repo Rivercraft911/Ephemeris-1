@@ -15,33 +15,46 @@ namespace {
 constexpr uint64_t report_samples = nav::PositionSmoother::interval_samples;
 uint32_t mask(unsigned prn) { return uint32_t{1} << (prn - 1); }
 
+enum class Sweep { full, single, paired };
 struct ColdSearch {
     unsigned prn;
     float span_hz;
-    bool survey;
+    Sweep sweep;
 };
 
 constexpr ColdSearch cold_search(unsigned index) {
-#ifdef EPHEMERIS_COMPACT_SURVEY
+#if defined(EPHEMERIS_COMPACT_SURVEY) && defined(EPHEMERIS_GROUND_SEARCH)
+    // Give faint signals a second look on fresh samples before widening
+    // the band. Each inner pass costs 50 short inverse FFTs per PRN.
+    if (index < 96)
+        return {1u + index % 32, index < 64 ? 6000.f : 12000.f, Sweep::paired};
+    // Interleave the sensitive ground search with a wide single dwell.
+    if (index < 160) {
+        const unsigned prn = 1 + (index - 96)/2;
+        if (index & 1u) return {prn, 70000.f, Sweep::single};
+        return {prn, 12000.f, Sweep::full};
+    }
+    return {1u + index % 32, index & 32u ? 70000.f : 12000.f, Sweep::full};
+#elif defined(EPHEMERIS_COMPACT_SURVEY)
     // Survey all 32 codes in the inner band, then all 32 across the full band.
     // Thereafter, give each four-dwell search four quick revisits in between.
     if (index < 64)
-        return {1u + index % 32, index < 32 ? 45000.f : 70000.f, true};
+        return {1u + index % 32, index < 32 ? 45000.f : 70000.f, Sweep::single};
     const unsigned slot = index - 64;
     const unsigned group = slot / 5, offset = slot % 5;
-    if (!offset) return {1u + group % 32, 70000.f, false};
+    if (!offset) return {1u + group % 32, 70000.f, Sweep::full};
     const unsigned quick = 4 * group + offset - 1;
-    return {1u + quick % 32, quick & 32u ? 70000.f : 45000.f, true};
+    return {1u + quick % 32, quick & 32u ? 70000.f : 45000.f, Sweep::single};
 #else
-    ColdSearch search{1u + index % 32, 70000.f, false};
+    ColdSearch search{1u + index % 32, 70000.f, Sweep::full};
 #ifdef EPHEMERIS_GROUND_SEARCH
     if (!(index & 32u)) search.span_hz = 12000.f;
 #endif
 #ifdef EPHEMERIS_FLIGHT_SURVEY
 #ifdef EPHEMERIS_GROUND_SEARCH
-    search.survey = (index & 96u) == 32u;
+    if ((index & 96u) == 32u) search.sweep = Sweep::single;
 #else
-    search.survey = !(index & 32u);
+    if (!(index & 32u)) search.sweep = Sweep::single;
 #endif
 #endif
     return search;
@@ -178,6 +191,13 @@ bool Receiver::work_acquisition() {
     const auto* raw = reinterpret_cast<const uint8_t*>(snapshot_.samples.data());
     sig::preprocess({snapshot_.first_sample, raw, sig::bytes_per_ms, false}, snapshot_);
 #endif
+#if defined(EPHEMERIS_COMPACT_SURVEY) && defined(EPHEMERIS_GROUND_SEARCH)
+    if (stage_ == Search::collect_survey) {
+        stage_ = acquisition_.add_survey_dwell(snapshot_) ? Search::survey : Search::select;
+        slot_.store(stage_ == Search::survey ? Slot::idle : Slot::need_epoch, std::memory_order_release);
+        return true;
+    }
+#endif
     if (stage_ == Search::collect) {
         if (!acquisition_.add_dwell(snapshot_)) stage_ = Search::select;
         else if (acquisition_.dwells() == sig::Acquisition::max_dwells) stage_ = Search::scanning;
@@ -229,35 +249,55 @@ bool Receiver::work_acquisition() {
         return false;
     }
     unsigned prn;
-    bool survey = false;
+    Sweep sweep = Sweep::full;
     float span = 70000;
     if (const auto preferred = priority_mask_ & ~skip) {
         prn = 1u + static_cast<unsigned>(__builtin_ctz(preferred));
         priority_mask_ &= ~mask(prn);
     } else {
+#if defined(EPHEMERIS_COMPACT_SURVEY) && defined(EPHEMERIS_GROUND_SEARCH)
+        // An empty inner band can mean a large receiver clock offset. Go
+        // straight to the full-resolution and ±70 kHz searches in that case.
+        if (search_index_ == 32 && !used) search_index_ = 96;
+#endif
         do {
             const auto search = cold_search(search_index_++);
             prn = search.prn;
-            survey = search.survey;
+            sweep = search.sweep;
             span = search.span_hz;
         } while (skip & mask(prn));
     }
     float low = -span, high = span;
+#if defined(EPHEMERIS_COMPACT_SURVEY) && defined(EPHEMERIS_GROUND_SEARCH)
+    // A hit near an edge suggests a common oscillator offset. Extend
+    // that side for the remaining PRNs without giving up the inner band.
+    if (span == 6000.f) {
+        for (auto active = used; active; active &= active-1) {
+            const auto carrier = last_carrier_[__builtin_ctz(active)];
+            if (carrier >= 5000.f) high = 12000.f;
+            if (carrier <= -5000.f) low = -12000.f;
+        }
+    }
+#endif
     if (warm_mask_ & mask(prn)) {
-        survey = false;
+        sweep = Sweep::full;
         low = last_carrier_[prn - 1] - 2500;
         high = last_carrier_[prn - 1] + 2500;
         warm_mask_ &= ~mask(prn); // Rejoin normal cold search after one cached attempt.
     }
-    const bool started = survey ? acquisition_.start_survey(snapshot_, prn, low, high)
-                                : acquisition_.start(snapshot_, prn, low, high);
+    const bool started = sweep == Sweep::full ? acquisition_.start(snapshot_, prn, low, high)
+                                              : acquisition_.start_survey(snapshot_, prn, low, high);
     if (!started) {
         slot_.store(Slot::need_epoch, std::memory_order_release);
         return false;
     }
     may_refresh_ = true;
-    stage_ = survey ? Search::survey : Search::collect;
-    slot_.store(survey ? Slot::idle : Slot::need_epoch, std::memory_order_release);
+    switch (sweep) {
+        case Sweep::full: stage_ = Search::collect; break;
+        case Sweep::single: stage_ = Search::survey; break;
+        case Sweep::paired: stage_ = Search::collect_survey; break;
+    }
+    slot_.store(stage_ == Search::survey ? Slot::idle : Slot::need_epoch, std::memory_order_release);
     return true;
 }
 
@@ -332,9 +372,24 @@ void Receiver::track_alternating(unsigned first) {
 
 bool Receiver::work_tracking() {
     if (!tracking_pending_.load(std::memory_order_acquire)) return false;
-    track_alternating(1);
+#if defined(EPHEMERIS_COARSE_TRACKING) && defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+    if (packing_input_) sig::coarse::preprocess_half(packing_input_, live_, true);
+    else
+#endif
+        track_alternating(1);
     tracking_pending_.store(false, std::memory_order_release);
     return true;
+}
+
+void Receiver::dispatch_tracking() {
+    tracking_pending_.store(true, std::memory_order_release);
+    tracking_notify_(tracking_context_);
+}
+
+void Receiver::join_tracking() {
+    while (tracking_pending_.load(std::memory_order_acquire)) {
+        if (tracking_wait_) tracking_wait_(tracking_context_);
+    }
 }
 
 void Receiver::process(const uint8_t* packed, uint64_t first_sample, bool discontinuity) {
@@ -360,7 +415,21 @@ void Receiver::process(const uint8_t* packed, uint64_t first_sample, bool discon
         offer_ready_.store(false, std::memory_order_release);
     }
 #ifdef EPHEMERIS_COARSE_TRACKING
-    if (occupied_.load(std::memory_order_relaxed)) sig::coarse::preprocess(block,live_);
+    const auto occupied = occupied_.load(std::memory_order_relaxed);
+#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+    // A full bank leaves core 0 idle between tracking jobs. Share the
+    // input conversion then, leaving acquisition time intact during search.
+    if (tracking_notify_ && !(first_sample & 3u) && __builtin_popcount(occupied) == channels) {
+        live_.first_sample = first_sample;
+        live_.discontinuity = gap;
+        packing_input_ = packed;
+        dispatch_tracking();
+        sig::coarse::preprocess_half(packed, live_, false);
+        join_tracking();
+        packing_input_ = nullptr;
+    } else
+#endif
+    if (occupied) sig::coarse::preprocess(block,live_);
 #elif defined(EPHEMERIS_BITPLANE_TRACKING)
     if (occupied_.load(std::memory_order_relaxed)) sig::bitplane::from_packed(block,live_);
 #else
@@ -373,12 +442,9 @@ void Receiver::process(const uint8_t* packed, uint64_t first_sample, bool discon
     if (parallel) {
         // The owner freezes live_ and the slot assignments until both halves
         // finish. Workers mutate disjoint Tracker and TrackingResult objects.
-        tracking_pending_.store(true, std::memory_order_release);
-        tracking_notify_(tracking_context_);
+        dispatch_tracking();
         track_alternating(0);
-        while (tracking_pending_.load(std::memory_order_acquire)) {
-            if (tracking_wait_) tracking_wait_(tracking_context_);
-        }
+        join_tracking();
     }
     status_.locked_mask = 0;
     for (unsigned i = 0; i < channels; ++i) {

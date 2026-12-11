@@ -244,7 +244,7 @@ bool ca_code(unsigned prn, Code& out) {
 bool Acquisition::begin_search(const Epoch& epoch, unsigned prn, float lo_hz, float hi_hz) {
     best_ = {};
     dwells_ = current_dwell_ = 0;
-    scanning_ = false;
+    scanning_ = survey_ = false;
     bin_ = 0;
     last_bin_ = -1;
     if (!valid_epoch(epoch.first_sample) || prn < 1 || prn > 32 ||
@@ -275,6 +275,9 @@ namespace {
 constexpr unsigned survey_length = 1024;
 constexpr float survey_spacing_hz = 500.f;
 constexpr float survey_threshold = 14.f;
+// This gate only nominates a cell. Four fresh dwells must confirm it.
+constexpr float paired_threshold = 7.2f;
+constexpr int paired_limit = int(12000 / survey_spacing_hz);
 static_assert(survey_length == code_length + 1);
 }
 
@@ -283,8 +286,7 @@ static_assert(survey_length == code_length + 1);
 bool Acquisition::start_survey(const Epoch& epoch, unsigned prn, float lo_hz, float hi_hz) {
     if (!begin_search(epoch, prn, lo_hz, hi_hz)) return false;
     cached_prn_ = 0; // The full-size replica shares this storage.
-    scanning_ = true;
-    dwells_ = 1;
+    survey_ = true;
     bin_ = int(std::floor(lo_hz/survey_spacing_hz));
     last_bin_ = int(std::ceil(hi_hz/survey_spacing_hz));
     Code code;
@@ -296,9 +298,23 @@ bool Acquisition::start_survey(const Epoch& epoch, unsigned prn, float lo_hz, fl
     }
     forward_fft<survey_length>(replica_);
 
+    return add_survey_dwell(epoch);
+}
+
+bool Acquisition::add_survey_dwell(const Epoch& epoch) {
+    if (!survey_ || scanning_ || dwells_ >= 2 || !valid_epoch(epoch.first_sample)) return false;
+    if (dwells_) {
+        // Identical C/A phase grids require whole milliseconds. At 12 kHz,
+        // 20 ms of code Doppler moves the peak by at most 0.16 chip.
+        if (epoch.discontinuity || epoch.first_sample <= epochs_[0] ||
+            bin_ < -paired_limit || last_bin_ > paired_limit) return false;
+        const auto delta = epoch.first_sample - epochs_[0];
+        if (delta % raw_per_ms || delta > 20*raw_per_ms) return false;
+    }
     // Integer cycles per millisecond shift FFT indices. The second spectrum
     // removes half a cycle first to interleave the 500 Hz hypotheses.
     for (unsigned bank = 0; bank < 2; ++bank) {
+        float energy = 0;
         for (unsigned n = 0; n < survey_length; ++n) {
             const unsigned first = (n*samples_per_ms + survey_length/2)/survey_length;
             const unsigned end = ((n+1)*samples_per_ms + survey_length/2)/survey_length;
@@ -307,6 +323,7 @@ bool Acquisition::start_survey(const Epoch& epoch, unsigned prn, float lo_hz, fl
                 i += epoch.samples[j].i;
                 q += epoch.samples[j].q;
             }
+            energy += float(i*i + q*q);
             IQf value{float(i),float(q)};
             if (bank) value = rotated(value, twiddle(fft_length - n*(fft_length/(2*survey_length))));
             work_[n] = value;
@@ -316,29 +333,48 @@ bool Acquisition::start_survey(const Epoch& epoch, unsigned prn, float lo_hz, fl
         for (unsigned n = 0; n < survey_length; ++n)
             peak = std::max({peak, std::abs(work_[n].i), std::abs(work_[n].q)});
         const float scale = 32766/peak;
+        // Two dwells × two frequency banks fit the four full-search slots.
+        const unsigned slot = 2*dwells_ + bank;
+        weights_[slot] = energy > 0 ? 1.f/(energy*scale*scale) : 0;
         for (unsigned n = 0; n < survey_length; ++n)
-            data_[bank][n] = {static_cast<std::int16_t>(std::lround(work_[n].i*scale)),
+            data_[slot][n] = {static_cast<std::int16_t>(std::lround(work_[n].i*scale)),
                               static_cast<std::int16_t>(std::lround(work_[n].q*scale))};
     }
+    epochs_[dwells_++] = epoch.first_sample;
     return true;
 }
 
 bool Acquisition::step_survey(unsigned work_units) {
-    // Four short transforms per full-size work unit. A zero budget polls.
+    // Four short transforms per work unit, or two bins for a paired scan.
+    // Add powers in digit-reversed order. A navigation bit can flip between
+    // dwells, so combining complex amplitudes could cancel a real peak.
+    if (!survey_) return true;
     for (; work_units && bin_ <= last_bin_; --work_units) {
-        for (unsigned part = 0; part < 4 && bin_ <= last_bin_; ++part, ++bin_) {
+        scanning_ = true;
+        for (unsigned part = 0; part < 4 && bin_ <= last_bin_; part += dwells_, ++bin_) {
             const unsigned bank = static_cast<unsigned>(bin_) & 1u;
             const int shift = (bin_ - int(bank))/2;
-            inverse_fft<survey_length>(work_, [&](unsigned k) -> IQf {
-                const auto a = data_[bank][(k + shift) & (survey_length-1)];
-                const auto b = replica_[k];
-                return {a.i*b.i + a.q*b.q, a.q*b.i - a.i*b.q};
-            });
+            auto correlate = [&](unsigned slot) {
+                inverse_fft<survey_length>(work_, [&](unsigned k) -> IQf {
+                    const auto a = data_[slot][(k + shift) & (survey_length-1)];
+                    const auto b = replica_[k];
+                    return {a.i*b.i + a.q*b.q, a.q*b.i - a.i*b.q};
+                });
+            };
+            correlate(bank);
+            if (dwells_ == 2) {
+                for (unsigned n = 0; n < survey_length; ++n) {
+                    const auto cell = work_[n];
+                    power_[n] = weights_[bank]*(cell.i*cell.i + cell.q*cell.q);
+                }
+                correlate(bank+2);
+            }
             float total = 0, peak = 0;
             unsigned index = 0;
             for (unsigned n = 0; n < survey_length; ++n) {
                 const auto cell = work_[n];
-                const float power = cell.i*cell.i + cell.q*cell.q;
+                float power = cell.i*cell.i + cell.q*cell.q;
+                if (dwells_ == 2) power = power_[n] + weights_[bank+2]*power;
                 total += power;
                 if (power > peak) { peak = power; index = n; }
             }
@@ -352,7 +388,7 @@ bool Acquisition::step_survey(unsigned work_units) {
         }
     }
     const bool done = bin_ > last_bin_;
-    best_.detected = done && best_.metric >= survey_threshold;
+    best_.detected = done && best_.metric >= (dwells_ == 1 ? survey_threshold : paired_threshold);
     return done;
 }
 #else
@@ -368,7 +404,7 @@ bool Acquisition::step_survey(unsigned work_units) {
 #endif
 
 bool Acquisition::add_dwell(const Epoch& epoch) {
-    if (!best_.prn || scanning_ || dwells_ >= max_dwells || !valid_epoch(epoch.first_sample)) return false;
+    if (!best_.prn || survey_ || scanning_ || dwells_ >= max_dwells || !valid_epoch(epoch.first_sample)) return false;
     if (dwells_ && (epoch.discontinuity || epoch.first_sample < epochs_[dwells_-1]+raw_per_ms ||
                     epoch.first_sample-best_.first_sample > 100*raw_per_ms)) return false;
     work_.fill({});
@@ -393,6 +429,7 @@ bool Acquisition::add_dwell(const Epoch& epoch) {
 }
 
 bool Acquisition::step(unsigned max_transforms) {
+    if (survey_) return step_survey(max_transforms);
     while (max_transforms-- && bin_ <= last_bin_) {
         scanning_ = true;
         if (!current_dwell_) power_.fill(0);

@@ -228,11 +228,18 @@ struct VerifiedSearch { bool candidate; s::Detection hit; };
 
 VerifiedSearch verify_search(s::Acquisition& acq, const std::array<s::Epoch,12>& epochs,
                              unsigned prn, unsigned dwells) {
-    const bool started = dwells == 1 ? acq.start_survey(epochs[0], prn, -70000, 70000)
-                                     : acq.start(epochs[0], prn);
-    require(started, "start full-band trial");
-    for (unsigned n=1; n<dwells; ++n) require(acq.add_dwell(epochs[n]),"independent dwell");
-    while (!(dwells == 1 ? acq.step_survey(64) : acq.step(64))) {}
+    if (dwells == 4) {
+        require(acq.start(epochs[0], prn), "start full-band trial");
+        for (unsigned n=1; n<dwells; ++n) require(acq.add_dwell(epochs[n]),"independent dwell");
+        while (!acq.step(64)) {}
+    } else {
+        const float span = dwells == 2 ? 12000.f : 70000.f;
+        require(acq.start_survey(epochs[0], prn, -span, span), "start survey trial");
+#ifdef EPHEMERIS_COMPACT_SURVEY
+        if (dwells == 2) require(acq.add_survey_dwell(epochs[1]), "second survey dwell");
+#endif
+        while (!acq.step_survey(64)) {}
+    }
     auto candidate=acq.best();
     if (!candidate.detected) return {};
     s::Confirmation confirmation;
@@ -246,7 +253,8 @@ void cross_code_sweep(unsigned spacing_ms, unsigned dwells) {
     unsigned correct=0, wrong=0, absent_candidates=0;
     for (unsigned prn=1; prn<=32; ++prn) {
         // A different code phase and carrier for every PRN, plus both slew signs.
-        const Sat sat{prn,3.125+31.72*prn,-63271.+4021.3*prn,prn%2 ? -90. : 90.,1.};
+        const double fd = dwells == 2 ? -12500.+760.3*prn : -63271.+4021.3*prn;
+        const Sat sat{prn,3.125+31.72*prn,fd,prn%2 ? -90. : 90.,1.};
         Source source(sat,.13,33+prn);
         std::array<s::Epoch,12> epochs;
         for (unsigned j=0; j<epochs.size(); ++j)
@@ -306,9 +314,8 @@ void compact_survey_oracle(s::Acquisition& acq) {
         const double split = std::min(end, double(chip+1));
         replica[n] = ((split-begin)*code[chip] + (end-split)*code[(chip+1)%s::code_length])/(end-begin);
     }
-    for (const int carrier : {-70000, -69500, 0, 69500, 70000}) {
-        Source source({17,carrier < 0 ? 1022.6 : 0.3,double(carrier),0.,1.});
-        const auto epoch = source.epoch(0);
+    auto accumulate = [&](const s::Epoch& epoch, int carrier, std::array<double,cells>& powers) {
+        double energy = 0;
         for (int n = 0; n < cells; ++n) {
             const int first = std::lround(double(n)*s::samples_per_ms/cells);
             const int end = std::lround(double(n+1)*s::samples_per_ms/cells);
@@ -317,12 +324,11 @@ void compact_survey_oracle(s::Acquisition& acq) {
                 sum_i += epoch.samples[j].i;
                 sum_q += epoch.samples[j].q;
             }
+            energy += sum_i*sum_i + sum_q*sum_q;
             const double angle = -tau*carrier*n/(cells*1000.);
             i[n] = sum_i*std::cos(angle) - sum_q*std::sin(angle);
             q[n] = sum_q*std::cos(angle) + sum_i*std::sin(angle);
         }
-        double sum = 0, peak = 0;
-        int delay = 0;
         for (int lag = 0; lag < cells; ++lag) {
             double re = 0, im = 0;
             for (int n = 0; n < cells; ++n) {
@@ -330,11 +336,31 @@ void compact_survey_oracle(s::Acquisition& acq) {
                 re += i[n]*weight;
                 im += q[n]*weight;
             }
-            const double power = re*re + im*im;
-            sum += power;
-            if (power > peak) { peak = power; delay = lag; }
+            powers[lag] += (re*re + im*im)/energy;
         }
+    };
+    for (const int carrier : {-70000, -69500, -12000, -11500, 0, 11500, 12000, 69500, 70000}) {
+        const double cp = carrier < 0 ? 1022.6 : 0.3;
+        Source source({17,cp,double(carrier),0.,1.});
+        const auto epoch = source.epoch(0);
+        std::array<double,cells> powers{};
+        accumulate(epoch, carrier, powers);
         require(acq.start_survey(epoch,17,carrier,carrier), "start single survey bin");
+        // Opposite navigation bit and a different gain test power normalization.
+        Source weak({17,cp,double(carrier),0.,.35}, .6, 393);
+        const auto second = weak.epoch(20*s::raw_per_ms);
+        if (std::abs(carrier) <= 12000) {
+            require(acq.add_survey_dwell(second), "paired ground survey");
+            accumulate(second, carrier, powers);
+        } else {
+            require(!acq.add_survey_dwell(second), "wide surveys use one dwell");
+        }
+        double sum = 0, peak = 0;
+        int delay = 0;
+        for (int lag=0; lag<cells; ++lag) {
+            sum += powers[lag];
+            if (powers[lag] > peak) { peak = powers[lag]; delay = lag; }
+        }
         require(!acq.step_survey(0) && acq.step_survey(1), "bounded compact survey");
         const auto found = acq.best();
         require(found.detected && found.doppler_hz == carrier, "compact survey carrier sign and half bin");
@@ -344,6 +370,22 @@ void compact_survey_oracle(s::Acquisition& acq) {
     }
     Source source({17,1022.5,-500.,0.,1.4});
     const auto epoch = source.epoch(0);
+    auto next = source.epoch(s::raw_per_ms);
+    require(acq.start_survey(epoch,17,-12000,12000), "start paired survey");
+    require(!acq.add_survey_dwell(epoch) && !acq.add_dwell(next), "no overlap or mixed FFT sizes");
+    next.discontinuity = true;
+    require(!acq.add_survey_dwell(next), "no gap");
+    next.discontinuity = false;
+    ++next.first_sample;
+    require(!acq.add_survey_dwell(next), "whole milliseconds only");
+    next.first_sample = 21*s::raw_per_ms;
+    require(!acq.add_survey_dwell(next), "limit code drift");
+    next.first_sample = s::raw_per_ms;
+    require(acq.add_survey_dwell(next) && !acq.add_survey_dwell(source.epoch(2*s::raw_per_ms)),
+            "two spectra per dwell");
+    require(!acq.step_survey(24) && acq.step_survey(1), "49 paired bins take 25 work units");
+    require(acq.start_survey(epoch,17,-6000,6000) && !acq.step_survey(1) &&
+            !acq.add_survey_dwell(next), "freeze observations while scanning");
     require(acq.start_survey(epoch,17,-2350,2350) && !acq.step_survey(2), "outward bins span three work units");
     require(!acq.start_survey(epoch,33,0,0) && acq.step_survey() && !acq.best().detected,
             "invalid survey clears earlier search");
@@ -650,6 +692,8 @@ int main(int argc,char** argv) {
             cross_code_sweep(spacing,4);
 #ifdef EPHEMERIS_FLIGHT_SURVEY
             cross_code_sweep(spacing,1);
+#elif defined(EPHEMERIS_COMPACT_SURVEY)
+            cross_code_sweep(spacing,2);
 #endif
         }
         return 0;

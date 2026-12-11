@@ -22,6 +22,11 @@ Sums track_interval(const Epoch&, const Replica&, unsigned first, unsigned count
                     double chips, double chips_per_half, double doppler_hz, double turns);
 Replica ca_replica(const Code& code);
 bool preprocess(const PackedBlock& block, Epoch& out);
+#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+// Parallel capture path. The owner sets metadata and supplies a full
+// phase-zero block. Each caller writes a disjoint half of both bit planes.
+void preprocess_half(const std::uint8_t* bytes, Epoch& out, bool second);
+#endif
 // Phase and positive residual Doppler are specified at the raw block origin.
 // Each output axis is a signed sum of 2046 one-bit samples.
 Sums correlate(const Epoch& epoch, const Replica& code, double code_phase_chips,

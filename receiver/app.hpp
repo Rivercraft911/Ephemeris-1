@@ -63,8 +63,10 @@ private:
     void* tracking_context_{};
     std::atomic<bool> tracking_pending_{false};
     void track_alternating(unsigned first);
+    void dispatch_tracking();
+    void join_tracking();
     enum class Slot : unsigned { need_epoch, ready, idle };
-    enum class Search : unsigned { select, collect, scanning, survey, confirm };
+    enum class Search : unsigned { select, collect, collect_survey, scanning, survey, confirm };
     std::array<eph::signal::Tracker, channels> trackers_{};
     std::array<eph::signal::TrackingResult, channels> results_{};
     std::array<eph::nav::LnavDecoder, channels> decoders_{};
@@ -73,6 +75,7 @@ private:
     eph::signal::Epoch snapshot_{};
 #if defined(EPHEMERIS_COARSE_TRACKING)
     eph::signal::coarse::Epoch live_{};
+    const std::uint8_t* packing_input_{};
 #elif defined(EPHEMERIS_PREFIX_SUMS)
     eph::signal::bitplane::Prefixes live_{};
 #elif defined(EPHEMERIS_BITPLANE_TRACKING)

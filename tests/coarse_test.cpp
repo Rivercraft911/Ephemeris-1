@@ -37,6 +37,15 @@ void packing() {
             low::Epoch unaligned;
             assert(low::preprocess({origin, shifted.data() + offset, bytes.size(), true}, unaligned));
             assert(unaligned.i == out.i && unaligned.q == out.q);
+#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+            if (!origin) {
+                low::Epoch halves{};
+                low::preprocess_half(shifted.data()+offset, halves, true);
+                assert(halves.i.front() == 0 && halves.q.front() == 0);
+                low::preprocess_half(shifted.data()+offset, halves, false);
+                assert(halves.i == out.i && halves.q == out.q);
+            }
+#endif
         }
         for(unsigned k=0;k<low::half_chips;++k) {
             int i=0,q=0;
@@ -54,6 +63,22 @@ void packing() {
             assert(sign(out.q[k/32],k%32)==(q<0?-1:1));
         }
         assert(out.i.back()>>30==0 && out.q.back()>>30==0);
+        // With no drift or initial dither the first word begins at an exact
+        // half-chip. Check all alignments, including word and C/A wrap.
+        if (!origin) for (unsigned bit=0; bit<low::half_chips; ++bit) {
+            const auto r = low::track_interval(out,replica,0,32,(bit+1.5)/2,.5,0,0);
+            unsigned offset = 0;
+            for (auto tap : {r.late,r.prompt,r.early}) {
+                int i=0,q=0;
+                for (unsigned n=0; n<32; ++n) {
+                    const int c = code[((bit+n+offset)%low::half_chips)/2];
+                    i += c*sign(out.i[0],n);
+                    q += c*sign(out.q[0],n);
+                }
+                assert(tap.i == i && tap.q == q);
+                ++offset;
+            }
+        }
         constexpr double chip=.397, fd=13375., turns=.313;
         const double rate=.5*(1+fd/sig::l1_hz);
         const double center_chip=chip+3.5*rate/8, center_turn=turns+fd*3.5/sig::raw_hz;
