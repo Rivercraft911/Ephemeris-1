@@ -34,6 +34,14 @@ jobs:
       - run: cmake -S . -B build/native -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DEPHEMERIS_SANITIZE=${{ matrix.sanitize }} -DEPHEMERIS_BITPLANE_TRACKING=${{ matrix.bitplane }} -DEPHEMERIS_PREFIX_SUMS=${{ matrix.prefix }} -DEPHEMERIS_COARSE_TRACKING=${{ matrix.coarse }} -DEPHEMERIS_GROUND_SEARCH=${{ matrix.ground || 'OFF' }} -DEPHEMERIS_GROUND_TROPOSPHERE=${{ matrix.ground || 'OFF' }} -DEPHEMERIS_GROUND_IONOSPHERE=${{ matrix.ground || 'OFF' }} -DEPHEMERIS_LONG_CODE_SMOOTHING=${{ matrix.long_code || 'OFF' }} -DEPHEMERIS_DOPPLER_POSITION=${{ matrix.ground || 'OFF' }} -DEPHEMERIS_COMPACT_SURVEY=${{ matrix.compact || matrix.paired || 'OFF' }} -DEPHEMERIS_MOTION_AVERAGE=${{ matrix.compact || 'OFF' }} -DEPHEMERIS_FLIGHT_SURVEY=${{ matrix.survey || 'OFF' }} -DEPHEMERIS_VELOCITY_FIT=${{ matrix.ground || matrix.survey || 'OFF' }}
       - run: cmake --build build/native --parallel 2
       - run: ctest --test-dir build/native --output-on-failure -j 2
+      - name: Check shared packing and tracking with ThreadSanitizer
+        if: matrix.backend == 'paired'
+        run: |
+          cmake -S . -B build/tsan -G Ninja -DCMAKE_CXX_COMPILER=clang++ \
+            -DCMAKE_CXX_FLAGS="-O1 -g -fsanitize=thread -fno-omit-frame-pointer" \
+            -DEPHEMERIS_COARSE_TRACKING=ON -DEPHEMERIS_GROUND_SEARCH=ON -DEPHEMERIS_COMPACT_SURVEY=ON
+          cmake --build build/tsan --target thread_test --parallel 2
+          ctest --test-dir build/tsan -R '^thread$' --output-on-failure
       - name: Check the longer orbital average
         if: matrix.backend == 'compact'
         run: |
