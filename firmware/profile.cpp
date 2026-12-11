@@ -143,7 +143,10 @@ struct FixBench {
                 std::abs(f.tow_s-true_tow) < 1e-9 && dp2 < .04 && dv2 < .000016;
         ++count;
     }
-} fix_bench;
+};
+// Keep the profile-only navigation fixture in the unused core 1 scratch
+// bank. Core 1 already has its own guarded 16 KiB stack above.
+FixBench __scratch_x("fixture") fix_bench;
 
 void check_fix_timing() {
     constexpr unsigned repeats = 20;
@@ -159,6 +162,10 @@ void check_fix_timing() {
     reply(line);
 }
 void check_continuity(unsigned seconds) {
+    if (!stream.check_ring_copy(input)) {
+        reply("FAIL ring copy mismatch\n");
+        return;
+    }
     stream.select_clock(internal_clock);
     const auto initial = stream.stats();
     const auto start = time_us_64();
@@ -320,7 +327,7 @@ void profile(unsigned channels, Mode mode, bool pvt_load = false) {
     uint32_t worst = 0, maximum_active = 0;
     unsigned prepare_us = 0, tracker_us = 0, full_epochs = 0;
     bool kernel_locked = false;
-    uint64_t total_us = 0;
+    uint64_t total_us = 0, read_us = 0;
     unsigned recoveries = 0, recovery_start = 0, recovery_max = 0, retained = 0, gaps = 0;
     unsigned combined_max = 0, peak_backlog = 0, final_backlog = 0;
     uint32_t expected_mask = (1u << channels) - 1, locked_at_end = 0, full_lock_epochs = 0;
@@ -356,7 +363,9 @@ void profile(unsigned channels, Mode mode, bool pvt_load = false) {
         usb::poll();
         uint64_t first = uint64_t(n) * board::samples_per_ms;
         bool gap = false;
+        const auto read_start = time_us_32();
         if (!offline && !stream.read(input, first, gap)) continue;
+        if (!offline && n >= hot_start) read_us += time_us_32()-read_start;
         gaps += gap || first != first_epoch + uint64_t(n)*board::samples_per_ms;
         uint64_t tick = time_us_64();
         receiver.process(reinterpret_cast<const uint8_t*>(replay), first, gap);
@@ -412,13 +421,14 @@ void profile(unsigned channels, Mode mode, bool pvt_load = false) {
         "%s clock=%s channels=%u epochs=%u first=%llu max_us=%u p95_us=%u steady_mean_us=%u missed=%llu "
         "stalls=%u clock_timeouts=%u max_active=%u locked_mask=%u full_lock_epochs=%u work_steps=%u "
         "isolated_prepare_mean_us=%u isolated_tracker_mean_us=%u isolated_locked=%u sys_hz=%u "
-        "tracking_cores=%u core0_stack_untouched_bytes=%d",
+        "tracking_cores=%u core0_stack_untouched_bytes=%d read_mean_ns=%u",
         passed ? "PASS" : "FAIL", offline ? "offline" : mode == Mode::external ? "external" : "internal",
         channels, n, (unsigned long long)first_epoch, unsigned(worst), p95,
         full_epochs ? unsigned(total_us/full_epochs) : 0, (unsigned long long)lost, unsigned(stalls),
         unsigned(timeouts), unsigned(maximum_active), unsigned(locked_at_end), unsigned(full_lock_epochs),
         unsigned(work), prepare_us, tracker_us, unsigned(kernel_locked), unsigned(clock_get_hz(clk_sys)),
-        board::tracking_cores, board::core0_stack_untouched());
+        board::tracking_cores, board::core0_stack_untouched(),
+        full_epochs ? unsigned(read_us*1000/full_epochs) : 0);
     if (pvt_load && used >= 0 && size_t(used) < sizeof(line)-1)
         std::snprintf(line+used, sizeof(line)-1-used,
         " pvt_load=1 fixture_fixes=%u fixture_valid=%u fixture_retained_epochs=%u fixture_pvt_mean_us=%u "
