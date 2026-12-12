@@ -1,0 +1,1137 @@
+{
+  "board": "Pimoroni Pico Plus 2, RP2350B, 150 MHz",
+  "build": "Pico SDK 2.2.0, Arm GCC 14.2 Rel1, Release, PICO_NO_FLASH=ON",
+  "baseline": "56899b2",
+  "paired": "fc0522c",
+  "first_two_pass_build": "596533d",
+  "ground": {
+    "sky": {
+      "baseline": {
+        "file": "pico-ground/baseline-sky.csv.gz",
+        "csv_sha256": "6723fbe7f80b60522b6adde1e846505992ef4cfb34d4e3fe6d9b53c7659c1c33",
+        "replay": {
+          "mode": "clocked half-chip USB replay",
+          "epochs": 100000,
+          "compact_sha256": "fe3bca4ae5834a7168424f232f9ff7220ef7800d72ac9de62ed0aab8e9d27569",
+          "compact_crc32": "b9f8ec56",
+          "origin": "device elapsed starts after prefill; host elapsed starts at READY",
+          "events": {
+            "first_lock": {
+              "sample_s": 1.4,
+              "device_s": 1.40037,
+              "host_s": 1.438088750001043
+            },
+            "four_locks": {
+              "sample_s": 26.2,
+              "device_s": 26.200582,
+              "host_s": 26.237828290992184
+            },
+            "first_valid": {
+              "sample_s": 55.2,
+              "device_s": 55.202743,
+              "host_s": 55.24013095800183
+            },
+            "six_used": {
+              "sample_s": 79.2,
+              "device_s": 79.203036,
+              "host_s": 79.24047845799942
+            },
+            "seven_used": null
+          },
+          "status_rows": 500,
+          "valid_rows": 225,
+          "gaps": 0,
+          "motion_window": null,
+          "device_elapsed_s": 100.003111,
+          "host_elapsed_s": 100.04315216600662,
+          "min_device_status_interval_us": 199804,
+          "max_device_status_interval_us": 201983,
+          "late_us": 3054,
+          "worst_epoch": 99800,
+          "starved": 0,
+          "peak_backlog": 3,
+          "first_valid_host_offset_s": 55.24013095800183,
+          "last_valid_host_offset_s": 100.04074066600879,
+          "longest_valid_streak_reports": 225,
+          "longest_valid_streak_wall_s": 44.80060970800696,
+          "longest_valid_streak_wall_hz": 4.9999319531574535
+        },
+        "uf2_sha256": "2a05b4e164cf98e7043dd75838ab823ab180e0abdc97042ab479e47674489ed4"
+      },
+      "paired": {
+        "file": "pico-ground/paired-sky.csv.gz",
+        "csv_sha256": "956f3cab627d58233ef2595086fac8d76bf1204127fc553b899b7ad978dfb799",
+        "replay": {
+          "mode": "clocked half-chip USB replay",
+          "epochs": 100000,
+          "compact_sha256": "fe3bca4ae5834a7168424f232f9ff7220ef7800d72ac9de62ed0aab8e9d27569",
+          "compact_crc32": "b9f8ec56",
+          "origin": "device elapsed starts after prefill; host elapsed starts at READY",
+          "events": {
+            "first_lock": {
+              "sample_s": 1.2,
+              "device_s": 1.200369,
+              "host_s": 1.2379315000143833
+            },
+            "four_locks": {
+              "sample_s": 2.6,
+              "device_s": 2.600563,
+              "host_s": 2.6382592910085805
+            },
+            "first_valid": {
+              "sample_s": 25.2,
+              "device_s": 25.203025,
+              "host_s": 25.240101416013204
+            },
+            "six_used": {
+              "sample_s": 25.2,
+              "device_s": 25.203025,
+              "host_s": 25.240101416013204
+            },
+            "seven_used": null
+          },
+          "status_rows": 500,
+          "valid_rows": 375,
+          "gaps": 0,
+          "motion_window": null,
+          "device_elapsed_s": 100.003116,
+          "host_elapsed_s": 100.0432689160225,
+          "min_device_status_interval_us": 199936,
+          "max_device_status_interval_us": 202277,
+          "late_us": 3090,
+          "worst_epoch": 38400,
+          "starved": 0,
+          "peak_backlog": 3,
+          "first_valid_host_offset_s": 25.240101416013204,
+          "last_valid_host_offset_s": 100.04157708300045,
+          "longest_valid_streak_reports": 375,
+          "longest_valid_streak_wall_s": 74.80147566698724,
+          "longest_valid_streak_wall_hz": 4.9999013611045715
+        },
+        "uf2_sha256": "dffe992abbca13f73a587945ec40432abc1f61e9adfb5b52de7423e28808e5ff"
+      },
+      "two_pass": {
+        "file": "pico-ground/two-pass-sky.csv.gz",
+        "csv_sha256": "c2382e5e3e43c6d5ceb8976a87079b814d041d018a0ce1de407ce4a1323b9e95",
+        "replay": {
+          "mode": "clocked half-chip USB replay",
+          "epochs": 100000,
+          "compact_sha256": "fe3bca4ae5834a7168424f232f9ff7220ef7800d72ac9de62ed0aab8e9d27569",
+          "compact_crc32": "b9f8ec56",
+          "origin": "device elapsed starts after prefill; host elapsed starts at READY",
+          "events": {
+            "first_lock": {
+              "sample_s": 1.2,
+              "device_s": 1.200371,
+              "host_s": 1.2376291659893468
+            },
+            "four_locks": {
+              "sample_s": 4.4,
+              "device_s": 4.400573,
+              "host_s": 4.437893582973629
+            },
+            "first_valid": {
+              "sample_s": 25.2,
+              "device_s": 25.20274,
+              "host_s": 25.241133874980733
+            },
+            "six_used": {
+              "sample_s": 43.2,
+              "device_s": 43.203026,
+              "host_s": 43.24147716598236
+            },
+            "seven_used": null
+          },
+          "status_rows": 500,
+          "valid_rows": 375,
+          "gaps": 0,
+          "motion_window": null,
+          "device_elapsed_s": 100.003097,
+          "host_elapsed_s": 100.04267799999798,
+          "min_device_status_interval_us": 199926,
+          "max_device_status_interval_us": 201991,
+          "late_us": 3091,
+          "worst_epoch": 74200,
+          "starved": 0,
+          "peak_backlog": 3,
+          "first_valid_host_offset_s": 25.241133874980733,
+          "last_valid_host_offset_s": 100.04135829099687,
+          "longest_valid_streak_reports": 375,
+          "longest_valid_streak_wall_s": 74.80022441601614,
+          "longest_valid_streak_wall_hz": 4.999984998974409
+        },
+        "uf2_sha256": "109a8f6af32159e297bade908cdd0cb77abbe6b46bab131d7b55623c718e324e"
+      }
+    },
+    "t21": {
+      "baseline": {
+        "file": "pico-ground/baseline-t21.csv.gz",
+        "csv_sha256": "e137e34b9b87d3c76eca1e4193128b2c2ed4cab58114a0adad07855f376ad34b",
+        "replay": {
+          "mode": "clocked half-chip USB replay",
+          "epochs": 64822,
+          "compact_sha256": "8b8a74fffb9697b3b3d43e7ec8186fbd421a6331995581b1bec831a0bb7cf7b8",
+          "compact_crc32": "290e3e2f",
+          "origin": "device elapsed starts after prefill; host elapsed starts at READY",
+          "events": {
+            "first_lock": {
+              "sample_s": 5.0,
+              "device_s": 5.000401,
+              "host_s": 5.0389787500025705
+            },
+            "four_locks": {
+              "sample_s": 15.2,
+              "device_s": 15.200612,
+              "host_s": 15.239811167004518
+            },
+            "first_valid": null,
+            "six_used": null,
+            "seven_used": null
+          },
+          "status_rows": 324,
+          "valid_rows": 0,
+          "gaps": 0,
+          "motion_window": null,
+          "device_elapsed_s": 64.822571,
+          "host_elapsed_s": 64.86492350001936,
+          "min_device_status_interval_us": 199939,
+          "max_device_status_interval_us": 200321,
+          "late_us": 1170,
+          "worst_epoch": 14994,
+          "starved": 0,
+          "peak_backlog": 1,
+          "first_valid_host_offset_s": null,
+          "last_valid_host_offset_s": null,
+          "longest_valid_streak_reports": 0,
+          "longest_valid_streak_wall_s": null,
+          "longest_valid_streak_wall_hz": null
+        },
+        "uf2_sha256": "2a05b4e164cf98e7043dd75838ab823ab180e0abdc97042ab479e47674489ed4",
+        "score": {
+          "fixes": 0
+        }
+      },
+      "paired": {
+        "file": "pico-ground/paired-t21.csv.gz",
+        "csv_sha256": "2840a35619d3e9f6f3dd82bf9760b666d8797e407afe38ea8528cd6546009b24",
+        "replay": {
+          "mode": "clocked half-chip USB replay",
+          "epochs": 64822,
+          "compact_sha256": "8b8a74fffb9697b3b3d43e7ec8186fbd421a6331995581b1bec831a0bb7cf7b8",
+          "compact_crc32": "290e3e2f",
+          "origin": "device elapsed starts after prefill; host elapsed starts at READY",
+          "events": {
+            "first_lock": {
+              "sample_s": 0.4,
+              "device_s": 0.400398,
+              "host_s": 0.4388699160190299
+            },
+            "four_locks": {
+              "sample_s": 6.2,
+              "device_s": 6.200636,
+              "host_s": 6.239354000019375
+            },
+            "first_valid": {
+              "sample_s": 29.4,
+              "device_s": 29.402475,
+              "host_s": 29.4409948750108
+            },
+            "six_used": null,
+            "seven_used": null
+          },
+          "status_rows": 324,
+          "valid_rows": 86,
+          "gaps": 0,
+          "motion_window": null,
+          "device_elapsed_s": 64.822742,
+          "host_elapsed_s": 64.86416079101036,
+          "min_device_status_interval_us": 198292,
+          "max_device_status_interval_us": 201703,
+          "late_us": 2542,
+          "worst_epoch": 39000,
+          "starved": 0,
+          "peak_backlog": 2,
+          "first_valid_host_offset_s": 29.4409948750108,
+          "last_valid_host_offset_s": 46.44083620799938,
+          "longest_valid_streak_reports": 86,
+          "longest_valid_streak_wall_s": 16.99984133298858,
+          "longest_valid_streak_wall_hz": 5.000046667203626
+        },
+        "uf2_sha256": "dffe992abbca13f73a587945ec40432abc1f61e9adfb5b52de7423e28808e5ff",
+        "score": {
+          "fixes": 86,
+          "first_s": 29.4,
+          "last_s": 46.4,
+          "median_up_m": -18.96766153886027,
+          "p95_abs_up_m": 32.20452752303548,
+          "p95_horizontal_m": 13.672563921157563,
+          "p95_3d_m": 34.98672104884349
+        }
+      },
+      "two_pass": {
+        "file": "pico-ground/two-pass-t21.csv.gz",
+        "csv_sha256": "21e2e342674100fc237694a0efae23761ed7915051073ab4aabf8ff01bc1a6fa",
+        "replay": {
+          "mode": "clocked half-chip USB replay",
+          "epochs": 64822,
+          "compact_sha256": "8b8a74fffb9697b3b3d43e7ec8186fbd421a6331995581b1bec831a0bb7cf7b8",
+          "compact_crc32": "290e3e2f",
+          "origin": "device elapsed starts after prefill; host elapsed starts at READY",
+          "events": {
+            "first_lock": {
+              "sample_s": 0.4,
+              "device_s": 0.400399,
+              "host_s": 0.438404124986846
+            },
+            "four_locks": {
+              "sample_s": 4.0,
+              "device_s": 4.000606,
+              "host_s": 4.0394538329856005
+            },
+            "first_valid": {
+              "sample_s": 29.4,
+              "device_s": 29.402761,
+              "host_s": 29.441968874976737
+            },
+            "six_used": null,
+            "seven_used": null
+          },
+          "status_rows": 324,
+          "valid_rows": 86,
+          "gaps": 0,
+          "motion_window": null,
+          "device_elapsed_s": 64.822742,
+          "host_elapsed_s": 64.86271145797218,
+          "min_device_status_interval_us": 198651,
+          "max_device_status_interval_us": 201985,
+          "late_us": 2796,
+          "worst_epoch": 30000,
+          "starved": 0,
+          "peak_backlog": 2,
+          "first_valid_host_offset_s": 29.441968874976737,
+          "last_valid_host_offset_s": 46.44168612497742,
+          "longest_valid_streak_reports": 86,
+          "longest_valid_streak_wall_s": 16.999717250000685,
+          "longest_valid_streak_wall_hz": 5.000083163147703
+        },
+        "uf2_sha256": "109a8f6af32159e297bade908cdd0cb77abbe6b46bab131d7b55623c718e324e",
+        "score": {
+          "fixes": 86,
+          "first_s": 29.4,
+          "last_s": 46.4,
+          "median_up_m": -7.041223882642754,
+          "p95_abs_up_m": 9.769392432472488,
+          "p95_horizontal_m": 11.710835271207491,
+          "p95_3d_m": 15.205842632085627
+        }
+      },
+      "same_times": {
+        "baseline": {
+          "fixes": 0
+        },
+        "paired": {
+          "fixes": 0
+        }
+      }
+    },
+    "t24": {
+      "baseline": {
+        "file": "pico-ground/baseline-t24.csv.gz",
+        "csv_sha256": "9c82dc2b6b0dc9e33bb2eb9019f82239ae64c47712683d40910f55bb783d2d3b",
+        "replay": {
+          "mode": "clocked half-chip USB replay",
+          "epochs": 79052,
+          "compact_sha256": "8dee8420b553c139aa63b2fef88933bcb27b65f8bad2685c0854d845cd4b2a48",
+          "compact_crc32": "a7b25b9b",
+          "origin": "device elapsed starts after prefill; host elapsed starts at READY",
+          "events": {
+            "first_lock": {
+              "sample_s": 2.6,
+              "device_s": 2.60037,
+              "host_s": 2.6384607499931008
+            },
+            "four_locks": {
+              "sample_s": 30.6,
+              "device_s": 30.600616,
+              "host_s": 30.63860812500934
+            },
+            "first_valid": {
+              "sample_s": 65.4,
+              "device_s": 65.402297,
+              "host_s": 65.44216058400343
+            },
+            "six_used": null,
+            "seven_used": null
+          },
+          "status_rows": 395,
+          "valid_rows": 69,
+          "gaps": 0,
+          "motion_window": null,
+          "device_elapsed_s": 79.052577,
+          "host_elapsed_s": 79.09338233398739,
+          "min_device_status_interval_us": 199960,
+          "max_device_status_interval_us": 201660,
+          "late_us": 2318,
+          "worst_epoch": 72400,
+          "starved": 0,
+          "peak_backlog": 2,
+          "first_valid_host_offset_s": 65.44216058400343,
+          "last_valid_host_offset_s": 79.04005983399111,
+          "longest_valid_streak_reports": 69,
+          "longest_valid_streak_wall_s": 13.597899249987677,
+          "longest_valid_streak_wall_hz": 5.00077245388192
+        },
+        "uf2_sha256": "2a05b4e164cf98e7043dd75838ab823ab180e0abdc97042ab479e47674489ed4",
+        "score": {
+          "fixes": 69,
+          "first_s": 65.4,
+          "last_s": 79.0,
+          "median_up_m": 11.732237233945908,
+          "p95_abs_up_m": 15.37395611077512,
+          "p95_horizontal_m": 71.80998620748063,
+          "p95_3d_m": 73.39372337121804
+        }
+      },
+      "paired": {
+        "file": "pico-ground/paired-t24.csv.gz",
+        "csv_sha256": "c73b7b3729abbea49766853843d5fef03b274b4927dafb64e73997d30822db00",
+        "replay": {
+          "mode": "clocked half-chip USB replay",
+          "epochs": 79052,
+          "compact_sha256": "8dee8420b553c139aa63b2fef88933bcb27b65f8bad2685c0854d845cd4b2a48",
+          "compact_crc32": "a7b25b9b",
+          "origin": "device elapsed starts after prefill; host elapsed starts at READY",
+          "events": {
+            "first_lock": {
+              "sample_s": 0.2,
+              "device_s": 0.200369,
+              "host_s": 0.23870245899888687
+            },
+            "four_locks": {
+              "sample_s": 3.0,
+              "device_s": 3.000631,
+              "host_s": 3.038995209004497
+            },
+            "first_valid": {
+              "sample_s": 35.4,
+              "device_s": 35.402804,
+              "host_s": 35.44087112499983
+            },
+            "six_used": null,
+            "seven_used": null
+          },
+          "status_rows": 395,
+          "valid_rows": 219,
+          "gaps": 0,
+          "motion_window": null,
+          "device_elapsed_s": 79.052757,
+          "host_elapsed_s": 79.09385145900887,
+          "min_device_status_interval_us": 199944,
+          "max_device_status_interval_us": 202010,
+          "late_us": 2978,
+          "worst_epoch": 42000,
+          "starved": 0,
+          "peak_backlog": 3,
+          "first_valid_host_offset_s": 35.44087112499983,
+          "last_valid_host_offset_s": 79.0409369590052,
+          "longest_valid_streak_reports": 219,
+          "longest_valid_streak_wall_s": 43.60006583400536,
+          "longest_valid_streak_wall_hz": 4.999992450240143
+        },
+        "uf2_sha256": "dffe992abbca13f73a587945ec40432abc1f61e9adfb5b52de7423e28808e5ff",
+        "score": {
+          "fixes": 219,
+          "first_s": 35.4,
+          "last_s": 79.0,
+          "median_up_m": -7.89349382101457,
+          "p95_abs_up_m": 12.225371468840223,
+          "p95_horizontal_m": 10.444157451999889,
+          "p95_3d_m": 13.061779473934658
+        }
+      },
+      "two_pass": {
+        "file": "pico-ground/two-pass-t24.csv.gz",
+        "csv_sha256": "fa698375bd8e0b3dc86586be5610353737904eb9557c60550aa029dec719c052",
+        "replay": {
+          "mode": "clocked half-chip USB replay",
+          "epochs": 79052,
+          "compact_sha256": "8dee8420b553c139aa63b2fef88933bcb27b65f8bad2685c0854d845cd4b2a48",
+          "compact_crc32": "a7b25b9b",
+          "origin": "device elapsed starts after prefill; host elapsed starts at READY",
+          "events": {
+            "first_lock": {
+              "sample_s": 0.4,
+              "device_s": 0.400423,
+              "host_s": 0.4385792910179589
+            },
+            "four_locks": {
+              "sample_s": 2.2,
+              "device_s": 2.2006,
+              "host_s": 2.239655707991915
+            },
+            "first_valid": {
+              "sample_s": 35.4,
+              "device_s": 35.402176,
+              "host_s": 35.440541290998226
+            },
+            "six_used": null,
+            "seven_used": null
+          },
+          "status_rows": 395,
+          "valid_rows": 219,
+          "gaps": 0,
+          "motion_window": null,
+          "device_elapsed_s": 79.052768,
+          "host_elapsed_s": 79.10604945800151,
+          "min_device_status_interval_us": 199932,
+          "max_device_status_interval_us": 201516,
+          "late_us": 2531,
+          "worst_epoch": 75200,
+          "starved": 0,
+          "peak_backlog": 2,
+          "first_valid_host_offset_s": 35.440541290998226,
+          "last_valid_host_offset_s": 79.04070595800295,
+          "longest_valid_streak_reports": 219,
+          "longest_valid_streak_wall_s": 43.60016466700472,
+          "longest_valid_streak_wall_hz": 4.9999811162405035
+        },
+        "uf2_sha256": "109a8f6af32159e297bade908cdd0cb77abbe6b46bab131d7b55623c718e324e",
+        "score": {
+          "fixes": 219,
+          "first_s": 35.4,
+          "last_s": 79.0,
+          "median_up_m": 2.3406111247247265,
+          "p95_abs_up_m": 11.025279842108178,
+          "p95_horizontal_m": 120.17628215042838,
+          "p95_3d_m": 120.6809685465212
+        }
+      },
+      "same_times": {
+        "baseline": {
+          "fixes": 69,
+          "first_s": 65.4,
+          "last_s": 79.0,
+          "median_up_m": 11.732237233945908,
+          "p95_abs_up_m": 15.37395611077512,
+          "p95_horizontal_m": 71.80998620748063,
+          "p95_3d_m": 73.39372337121804
+        },
+        "paired": {
+          "fixes": 69,
+          "first_s": 65.4,
+          "last_s": 79.0,
+          "median_up_m": -0.7494162506497378,
+          "p95_abs_up_m": 6.446141441960072,
+          "p95_horizontal_m": 2.924840685014694,
+          "p95_3d_m": 6.449195246876676
+        }
+      }
+    }
+  },
+  "inner_repeat_prototype": {
+    "t21": {
+      "file": "pico-ground/prototype-t21.csv.gz",
+      "csv_sha256": "f613f388319a6aff33b947c9002695bff75d5bff4c1b44d7e3f7c5dbe0a5fc5f",
+      "replay": {
+        "mode": "clocked half-chip USB replay",
+        "epochs": 64822,
+        "compact_sha256": "8b8a74fffb9697b3b3d43e7ec8186fbd421a6331995581b1bec831a0bb7cf7b8",
+        "compact_crc32": "290e3e2f",
+        "origin": "device elapsed starts after prefill; host elapsed starts at READY",
+        "events": {
+          "first_lock": {
+            "sample_s": 0.4,
+            "device_s": 0.400399,
+            "host_s": 0.4383348749834113
+          },
+          "four_locks": {
+            "sample_s": 4.0,
+            "device_s": 4.000595,
+            "host_s": 4.038595958001679
+          },
+          "first_valid": {
+            "sample_s": 29.4,
+            "device_s": 29.402762,
+            "host_s": 29.442336249980144
+          },
+          "six_used": null,
+          "seven_used": null
+        },
+        "status_rows": 324,
+        "valid_rows": 86,
+        "gaps": 0,
+        "motion_window": null,
+        "device_elapsed_s": 64.822723,
+        "host_elapsed_s": 64.8635110409814,
+        "min_device_status_interval_us": 198641,
+        "max_device_status_interval_us": 201993,
+        "late_us": 2837,
+        "worst_epoch": 31600,
+        "starved": 0,
+        "peak_backlog": 2,
+        "first_valid_host_offset_s": 29.442336249980144,
+        "last_valid_host_offset_s": 46.44128262498998,
+        "longest_valid_streak_reports": 86,
+        "longest_valid_streak_wall_s": 16.998946375009837,
+        "longest_valid_streak_wall_hz": 5.000309908910506
+      },
+      "uf2_sha256": "40837048a92550417542377277f78603cee185693f2c10d149131f2d04967ed4",
+      "score": {
+        "fixes": 86,
+        "first_s": 29.4,
+        "last_s": 46.4,
+        "median_up_m": -7.041223882642754,
+        "p95_abs_up_m": 9.769392432472488,
+        "p95_horizontal_m": 11.710835271207491,
+        "p95_3d_m": 15.205842632085627
+      }
+    },
+    "t24": {
+      "file": "pico-ground/prototype-t24.csv.gz",
+      "csv_sha256": "667f0c737d8a11c718fbbc243f99b158c4f1c050fe71a1380a42fd333d93c52a",
+      "replay": {
+        "mode": "clocked half-chip USB replay",
+        "epochs": 79052,
+        "compact_sha256": "8dee8420b553c139aa63b2fef88933bcb27b65f8bad2685c0854d845cd4b2a48",
+        "compact_crc32": "a7b25b9b",
+        "origin": "device elapsed starts after prefill; host elapsed starts at READY",
+        "events": {
+          "first_lock": {
+            "sample_s": 0.4,
+            "device_s": 0.400423,
+            "host_s": 0.43958879201090895
+          },
+          "four_locks": {
+            "sample_s": 2.2,
+            "device_s": 2.200599,
+            "host_s": 2.239211667008931
+          },
+          "first_valid": {
+            "sample_s": 35.4,
+            "device_s": 35.402892,
+            "host_s": 35.441198709013406
+          },
+          "six_used": {
+            "sample_s": 35.4,
+            "device_s": 35.402892,
+            "host_s": 35.441198709013406
+          },
+          "seven_used": null
+        },
+        "status_rows": 395,
+        "valid_rows": 219,
+        "gaps": 0,
+        "motion_window": null,
+        "device_elapsed_s": 79.052895,
+        "host_elapsed_s": 79.09286995901493,
+        "min_device_status_interval_us": 199862,
+        "max_device_status_interval_us": 202112,
+        "late_us": 3140,
+        "worst_epoch": 68801,
+        "starved": 0,
+        "peak_backlog": 3,
+        "first_valid_host_offset_s": 35.441198709013406,
+        "last_valid_host_offset_s": 79.04094379200251,
+        "longest_valid_streak_reports": 219,
+        "longest_valid_streak_wall_s": 43.5997450829891,
+        "longest_valid_streak_wall_hz": 5.0000292337730885
+      },
+      "uf2_sha256": "40837048a92550417542377277f78603cee185693f2c10d149131f2d04967ed4",
+      "score": {
+        "fixes": 219,
+        "first_s": 35.4,
+        "last_s": 79.0,
+        "median_up_m": -4.918379986069376,
+        "p95_abs_up_m": 10.13281792908426,
+        "p95_horizontal_m": 21.526611674201497,
+        "p95_3d_m": 22.400675268529124
+      }
+    },
+    "sky": {
+      "file": "pico-ground/prototype-sky.csv.gz",
+      "csv_sha256": "4ab5d8b6cddb144cfe508c0292d23c648a166571a423931f963f85fafb249325",
+      "replay": {
+        "mode": "clocked half-chip USB replay",
+        "epochs": 100000,
+        "compact_sha256": "fe3bca4ae5834a7168424f232f9ff7220ef7800d72ac9de62ed0aab8e9d27569",
+        "compact_crc32": "b9f8ec56",
+        "origin": "device elapsed starts after prefill; host elapsed starts at READY",
+        "events": {
+          "first_lock": {
+            "sample_s": 1.2,
+            "device_s": 1.20037,
+            "host_s": 1.2378745419846382
+          },
+          "four_locks": {
+            "sample_s": 9.4,
+            "device_s": 9.400572,
+            "host_s": 9.438076833001105
+          },
+          "first_valid": {
+            "sample_s": 43.2,
+            "device_s": 43.202734,
+            "host_s": 43.24044545798097
+          },
+          "six_used": null,
+          "seven_used": null
+        },
+        "status_rows": 500,
+        "valid_rows": 285,
+        "gaps": 0,
+        "motion_window": null,
+        "device_elapsed_s": 100.002814,
+        "host_elapsed_s": 100.0441380419943,
+        "min_device_status_interval_us": 199968,
+        "max_device_status_interval_us": 201974,
+        "late_us": 2783,
+        "worst_epoch": 78801,
+        "starved": 0,
+        "peak_backlog": 2,
+        "first_valid_host_offset_s": 43.24044545798097,
+        "last_valid_host_offset_s": 100.03948179198778,
+        "longest_valid_streak_reports": 285,
+        "longest_valid_streak_wall_s": 56.799036334006814,
+        "longest_valid_streak_wall_hz": 5.000084831192163
+      },
+      "uf2_sha256": "40837048a92550417542377277f78603cee185693f2c10d149131f2d04967ed4"
+    }
+  },
+  "profile": {
+    "baseline": {
+      "uf2_sha256": "41c3d95e2ed9dd6389a8ecddab5b5b723d0ed3f88e6b85ec2df65e8a49f4dec5",
+      "last_channels": [
+        "channel prn=1 sample=16351632 phase_chips=0.073171 doppler_hz=-0.00053 prompt_i=792.12598 prompt_q=-6.46457",
+        "channel prn=2 sample=16351632 phase_chips=36.998014 doppler_hz=0.00003 prompt_i=645.59058 prompt_q=5.82677",
+        "channel prn=3 sample=16351632 phase_chips=73.958954 doppler_hz=0.00015 prompt_i=653.80316 prompt_q=-7.43307",
+        "channel prn=4 sample=16351632 phase_chips=111.025366 doppler_hz=0.00006 prompt_i=906.79529 prompt_q=4.10236",
+        "channel prn=5 sample=16351632 phase_chips=148.099512 doppler_hz=-0.00005 prompt_i=656.53546 prompt_q=3.44094",
+        "channel prn=6 sample=16351632 phase_chips=185.035122 doppler_hz=0.00013 prompt_i=842.85040 prompt_q=-0.60630",
+        "channel prn=7 sample=16351632 phase_chips=222.024390 doppler_hz=0.00034 prompt_i=820.25983 prompt_q=-1.02362",
+        "channel prn=8 sample=16351632 phase_chips=258.984390 doppler_hz=-0.00006 prompt_i=758.30707 prompt_q=5.94488"
+      ],
+      "blind4": "PASS prn=4 lock_sample=80219568 lock_us=4901232 end_sample=80530560 elapsed_us=4920226 consecutive=20 phase_chips=137.2767 doppler_hz=-0.000 epochs=4920 capture_gaps=0 missed=0 stalls=0 clock_timeouts=0 work_steps=925",
+      "profile": [
+        "PASS clock=offline channels=8 epochs=1000 first=0 max_us=735 p95_us=695 steady_mean_us=688 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=990 work_steps=0 isolated_prepare_mean_us=135 isolated_tracker_mean_us=114 isolated_locked=1 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=3456",
+        "PASS clock=internal channels=1 epochs=1000 first=0 max_us=317 p95_us=258 steady_mean_us=255 missed=0 stalls=0 clock_timeouts=0 max_active=1 locked_mask=1 full_lock_epochs=990 work_steps=194 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=2624",
+        "PASS clock=internal channels=4 epochs=1000 first=0 max_us=480 p95_us=418 steady_mean_us=414 missed=0 stalls=0 clock_timeouts=0 max_active=4 locked_mask=15 full_lock_epochs=990 work_steps=141 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1964",
+        "PASS clock=internal channels=6 epochs=1000 first=0 max_us=622 p95_us=558 steady_mean_us=552 missed=0 stalls=0 clock_timeouts=0 max_active=6 locked_mask=63 full_lock_epochs=990 work_steps=114 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1964",
+        "PASS clock=internal channels=8 epochs=1000 first=0 max_us=738 p95_us=694 steady_mean_us=687 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=990 work_steps=0 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1964",
+        "PASS clock=internal channels=8 epochs=1000 first=0 max_us=735 p95_us=695 steady_mean_us=687 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=990 work_steps=0 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1964",
+        "PASS clock=internal channels=8 epochs=1000 first=0 max_us=737 p95_us=694 steady_mean_us=687 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=990 work_steps=0 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1964",
+        "PASS clock=internal channels=8 epochs=1007 first=0 max_us=737 p95_us=694 steady_mean_us=687 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=997 work_steps=0 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1964 pvt_load=1 fixture_fixes=5 fixture_valid=5 fixture_retained_epochs=808 fixture_pvt_mean_us=2026 fixture_pvt_max_us=2027 combined_max_us=2736 recovery_count=5 recovery_max_epochs=7 peak_backlog_bytes=22688 final_backlog_bytes=7320 capture_gaps=0 max_position_m=0.07626 max_velocity_mps=0.001148",
+        "PASS clock=internal channels=8 epochs=1007 first=0 max_us=738 p95_us=694 steady_mean_us=687 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=997 work_steps=0 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1964 pvt_load=1 fixture_fixes=5 fixture_valid=5 fixture_retained_epochs=808 fixture_pvt_mean_us=2026 fixture_pvt_max_us=2027 combined_max_us=2737 recovery_count=5 recovery_max_epochs=7 peak_backlog_bytes=22684 final_backlog_bytes=7288 capture_gaps=0 max_position_m=0.07626 max_velocity_mps=0.001148",
+        "PASS clock=internal channels=8 epochs=1007 first=0 max_us=737 p95_us=694 steady_mean_us=687 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=997 work_steps=0 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1964 pvt_load=1 fixture_fixes=5 fixture_valid=5 fixture_retained_epochs=808 fixture_pvt_mean_us=2026 fixture_pvt_max_us=2027 combined_max_us=2735 recovery_count=5 recovery_max_epochs=7 peak_backlog_bytes=22672 final_backlog_bytes=7292 capture_gaps=0 max_position_m=0.07626 max_velocity_mps=0.001148"
+      ]
+    },
+    "cpu_copy": {
+      "uf2_sha256": "6ab1c58dee6050c14b023ec51798e632cbba0f3fed5389086e634952405790a0",
+      "last_channels": [
+        "channel prn=1 sample=16351632 phase_chips=0.073171 doppler_hz=-0.00053 prompt_i=792.12598 prompt_q=-6.46457",
+        "channel prn=2 sample=16351632 phase_chips=36.998014 doppler_hz=0.00003 prompt_i=645.59058 prompt_q=5.82677",
+        "channel prn=3 sample=16351632 phase_chips=73.958954 doppler_hz=0.00015 prompt_i=653.80316 prompt_q=-7.43307",
+        "channel prn=4 sample=16351632 phase_chips=111.025366 doppler_hz=0.00006 prompt_i=906.79529 prompt_q=4.10236",
+        "channel prn=5 sample=16351632 phase_chips=148.099512 doppler_hz=-0.00005 prompt_i=656.53546 prompt_q=3.44094",
+        "channel prn=6 sample=16351632 phase_chips=185.035122 doppler_hz=0.00013 prompt_i=842.85040 prompt_q=-0.60630",
+        "channel prn=7 sample=16351632 phase_chips=222.024390 doppler_hz=0.00034 prompt_i=820.25983 prompt_q=-1.02362",
+        "channel prn=8 sample=16351632 phase_chips=258.984390 doppler_hz=-0.00006 prompt_i=758.30707 prompt_q=5.94488"
+      ],
+      "blind4": "PASS prn=4 lock_sample=9018768 lock_us=551297 end_sample=9329760 elapsed_us=570300 consecutive=20 phase_chips=137.2930 doppler_hz=-0.000 epochs=570 capture_gaps=0 missed=0 stalls=0 clock_timeouts=0 work_steps=91",
+      "profile": [
+        "PASS clock=offline channels=8 epochs=1000 first=0 max_us=664 p95_us=619 steady_mean_us=612 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=990 work_steps=0 isolated_prepare_mean_us=136 isolated_tracker_mean_us=112 isolated_locked=1 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=3456 read_mean_ns=0",
+        "PASS clock=internal channels=1 epochs=1000 first=0 max_us=315 p95_us=312 steady_mean_us=258 missed=0 stalls=0 clock_timeouts=0 max_active=1 locked_mask=1 full_lock_epochs=990 work_steps=165 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=2608 read_mean_ns=34438",
+        "PASS clock=internal channels=4 epochs=1000 first=0 max_us=519 p95_us=468 steady_mean_us=412 missed=0 stalls=0 clock_timeouts=0 max_active=4 locked_mask=15 full_lock_epochs=990 work_steps=125 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1948 read_mean_ns=34478",
+        "PASS clock=internal channels=6 epochs=1000 first=0 max_us=617 p95_us=553 steady_mean_us=547 missed=0 stalls=0 clock_timeouts=0 max_active=6 locked_mask=63 full_lock_epochs=990 work_steps=102 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1948 read_mean_ns=34428",
+        "PASS clock=internal channels=8 epochs=1000 first=0 max_us=663 p95_us=620 steady_mean_us=612 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=990 work_steps=0 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1948 read_mean_ns=34100",
+        "PASS clock=internal channels=8 epochs=1000 first=0 max_us=663 p95_us=620 steady_mean_us=612 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=990 work_steps=0 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1948 read_mean_ns=34096",
+        "PASS clock=internal channels=8 epochs=1000 first=0 max_us=663 p95_us=620 steady_mean_us=612 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=990 work_steps=0 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1948 read_mean_ns=34111",
+        "PASS clock=internal channels=8 epochs=1005 first=0 max_us=663 p95_us=620 steady_mean_us=613 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=995 work_steps=0 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1948 read_mean_ns=34114 pvt_load=1 fixture_fixes=5 fixture_valid=5 fixture_retained_epochs=806 fixture_pvt_mean_us=2033 fixture_pvt_max_us=2035 combined_max_us=2667 recovery_count=5 recovery_max_epochs=5 peak_backlog_bytes=22116 final_backlog_bytes=8044 capture_gaps=0 max_position_m=0.07626 max_velocity_mps=0.001148",
+        "PASS clock=internal channels=8 epochs=1005 first=0 max_us=663 p95_us=620 steady_mean_us=613 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=995 work_steps=0 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1948 read_mean_ns=34110 pvt_load=1 fixture_fixes=5 fixture_valid=5 fixture_retained_epochs=806 fixture_pvt_mean_us=2032 fixture_pvt_max_us=2034 combined_max_us=2668 recovery_count=5 recovery_max_epochs=5 peak_backlog_bytes=22116 final_backlog_bytes=8044 capture_gaps=0 max_position_m=0.07626 max_velocity_mps=0.001148",
+        "PASS clock=internal channels=8 epochs=1005 first=0 max_us=662 p95_us=620 steady_mean_us=612 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=995 work_steps=0 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1948 read_mean_ns=34112 pvt_load=1 fixture_fixes=5 fixture_valid=5 fixture_retained_epochs=806 fixture_pvt_mean_us=2032 fixture_pvt_max_us=2034 combined_max_us=2668 recovery_count=5 recovery_max_epochs=5 peak_backlog_bytes=22120 final_backlog_bytes=8056 capture_gaps=0 max_position_m=0.07626 max_velocity_mps=0.001148"
+      ]
+    },
+    "dma_copy": {
+      "uf2_sha256": "42ed329017248eb950a5c98e03b63540ede73326e1d8bf5bc2ade1166e18003a",
+      "last_channels": [
+        "channel prn=1 sample=16351632 phase_chips=0.073171 doppler_hz=-0.00053 prompt_i=792.12598 prompt_q=-6.46457",
+        "channel prn=2 sample=16351632 phase_chips=36.998014 doppler_hz=0.00003 prompt_i=645.59058 prompt_q=5.82677",
+        "channel prn=3 sample=16351632 phase_chips=73.958954 doppler_hz=0.00015 prompt_i=653.80316 prompt_q=-7.43307",
+        "channel prn=4 sample=16351632 phase_chips=111.025366 doppler_hz=0.00006 prompt_i=906.79529 prompt_q=4.10236",
+        "channel prn=5 sample=16351632 phase_chips=148.099512 doppler_hz=-0.00005 prompt_i=656.53546 prompt_q=3.44094",
+        "channel prn=6 sample=16351632 phase_chips=185.035122 doppler_hz=0.00013 prompt_i=842.85040 prompt_q=-0.60630",
+        "channel prn=7 sample=16351632 phase_chips=222.024390 doppler_hz=0.00034 prompt_i=820.25983 prompt_q=-1.02362",
+        "channel prn=8 sample=16351632 phase_chips=258.984390 doppler_hz=-0.00006 prompt_i=758.30707 prompt_q=5.94488"
+      ],
+      "blind4": "PASS prn=4 lock_sample=8986032 lock_us=549281 end_sample=9297024 elapsed_us=568283 consecutive=20 phase_chips=137.2930 doppler_hz=-0.000 epochs=568 capture_gaps=0 missed=0 stalls=0 clock_timeouts=0 work_steps=91",
+      "profile": [
+        "PASS clock=offline channels=8 epochs=1000 first=0 max_us=661 p95_us=619 steady_mean_us=612 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=990 work_steps=0 isolated_prepare_mean_us=136 isolated_tracker_mean_us=112 isolated_locked=1 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=3456 read_mean_ns=0",
+        "PASS clock=internal channels=1 epochs=1000 first=0 max_us=316 p95_us=313 steady_mean_us=258 missed=0 stalls=0 clock_timeouts=0 max_active=1 locked_mask=1 full_lock_epochs=990 work_steps=166 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=2608 read_mean_ns=16320",
+        "PASS clock=internal channels=4 epochs=1000 first=0 max_us=531 p95_us=467 steady_mean_us=412 missed=0 stalls=0 clock_timeouts=0 max_active=4 locked_mask=15 full_lock_epochs=990 work_steps=127 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1948 read_mean_ns=16305",
+        "PASS clock=internal channels=6 epochs=1000 first=0 max_us=615 p95_us=553 steady_mean_us=547 missed=0 stalls=0 clock_timeouts=0 max_active=6 locked_mask=63 full_lock_epochs=990 work_steps=104 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1948 read_mean_ns=16315",
+        "PASS clock=internal channels=8 epochs=1000 first=0 max_us=662 p95_us=619 steady_mean_us=612 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=990 work_steps=0 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1948 read_mean_ns=16292",
+        "PASS clock=internal channels=8 epochs=1000 first=0 max_us=662 p95_us=619 steady_mean_us=612 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=990 work_steps=0 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1948 read_mean_ns=16325",
+        "PASS clock=internal channels=8 epochs=1000 first=0 max_us=662 p95_us=619 steady_mean_us=612 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=990 work_steps=0 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1948 read_mean_ns=16327",
+        "PASS clock=internal channels=8 epochs=1005 first=0 max_us=662 p95_us=619 steady_mean_us=612 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=995 work_steps=0 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1948 read_mean_ns=16280 pvt_load=1 fixture_fixes=5 fixture_valid=5 fixture_retained_epochs=806 fixture_pvt_mean_us=2035 fixture_pvt_max_us=2036 combined_max_us=2669 recovery_count=5 recovery_max_epochs=5 peak_backlog_bytes=21988 final_backlog_bytes=7180 capture_gaps=0 max_position_m=0.07626 max_velocity_mps=0.001148",
+        "PASS clock=internal channels=8 epochs=1005 first=0 max_us=662 p95_us=620 steady_mean_us=612 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=995 work_steps=0 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1948 read_mean_ns=16305 pvt_load=1 fixture_fixes=5 fixture_valid=5 fixture_retained_epochs=806 fixture_pvt_mean_us=2035 fixture_pvt_max_us=2036 combined_max_us=2668 recovery_count=5 recovery_max_epochs=5 peak_backlog_bytes=21988 final_backlog_bytes=7180 capture_gaps=0 max_position_m=0.07626 max_velocity_mps=0.001148",
+        "PASS clock=internal channels=8 epochs=1005 first=0 max_us=662 p95_us=619 steady_mean_us=612 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=995 work_steps=0 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1948 read_mean_ns=16296 pvt_load=1 fixture_fixes=5 fixture_valid=5 fixture_retained_epochs=806 fixture_pvt_mean_us=2035 fixture_pvt_max_us=2036 combined_max_us=2669 recovery_count=5 recovery_max_epochs=5 peak_backlog_bytes=21992 final_backlog_bytes=7172 capture_gaps=0 max_position_m=0.07626 max_velocity_mps=0.001148"
+      ]
+    },
+    "two_pass": {
+      "uf2_sha256": "1ccb86d773efdc8afc111b1066a3a772e9556b5bec045df1a8732b94db2022bc",
+      "last_channels": [
+        "channel prn=1 sample=16351632 phase_chips=0.073171 doppler_hz=-0.00053 prompt_i=792.12598 prompt_q=-6.46457",
+        "channel prn=2 sample=16351632 phase_chips=36.998014 doppler_hz=0.00003 prompt_i=645.59058 prompt_q=5.82677",
+        "channel prn=3 sample=16351632 phase_chips=73.958954 doppler_hz=0.00015 prompt_i=653.80316 prompt_q=-7.43307",
+        "channel prn=4 sample=16351632 phase_chips=111.025366 doppler_hz=0.00006 prompt_i=906.79529 prompt_q=4.10236",
+        "channel prn=5 sample=16351632 phase_chips=148.099512 doppler_hz=-0.00005 prompt_i=656.53546 prompt_q=3.44094",
+        "channel prn=6 sample=16351632 phase_chips=185.035122 doppler_hz=0.00013 prompt_i=842.85040 prompt_q=-0.60630",
+        "channel prn=7 sample=16351632 phase_chips=222.024390 doppler_hz=0.00034 prompt_i=820.25983 prompt_q=-1.02362",
+        "channel prn=8 sample=16351632 phase_chips=258.984390 doppler_hz=-0.00006 prompt_i=758.30707 prompt_q=5.94488"
+      ],
+      "blind4": "PASS prn=4 lock_sample=8986032 lock_us=549281 end_sample=9297024 elapsed_us=568282 consecutive=20 phase_chips=137.2930 doppler_hz=-0.000 epochs=568 capture_gaps=0 missed=0 stalls=0 clock_timeouts=0 work_steps=91",
+      "profile": [
+        "PASS clock=offline channels=8 epochs=1000 first=0 max_us=662 p95_us=618 steady_mean_us=611 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=990 work_steps=0 isolated_prepare_mean_us=136 isolated_tracker_mean_us=112 isolated_locked=1 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=3456 read_mean_ns=0",
+        "PASS clock=internal channels=1 epochs=1000 first=0 max_us=317 p95_us=314 steady_mean_us=258 missed=0 stalls=0 clock_timeouts=0 max_active=1 locked_mask=1 full_lock_epochs=990 work_steps=166 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=2608 read_mean_ns=16280",
+        "PASS clock=internal channels=4 epochs=1000 first=0 max_us=529 p95_us=467 steady_mean_us=412 missed=0 stalls=0 clock_timeouts=0 max_active=4 locked_mask=15 full_lock_epochs=990 work_steps=126 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1948 read_mean_ns=16297",
+        "PASS clock=internal channels=6 epochs=1000 first=0 max_us=616 p95_us=553 steady_mean_us=546 missed=0 stalls=0 clock_timeouts=0 max_active=6 locked_mask=63 full_lock_epochs=990 work_steps=104 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1948 read_mean_ns=16334",
+        "PASS clock=internal channels=8 epochs=1000 first=0 max_us=661 p95_us=618 steady_mean_us=612 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=990 work_steps=0 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1948 read_mean_ns=16169",
+        "PASS clock=internal channels=8 epochs=1000 first=0 max_us=660 p95_us=618 steady_mean_us=612 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=990 work_steps=0 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1948 read_mean_ns=16191",
+        "PASS clock=internal channels=8 epochs=1000 first=0 max_us=661 p95_us=619 steady_mean_us=612 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=990 work_steps=0 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1948 read_mean_ns=16169",
+        "PASS clock=internal channels=8 epochs=1005 first=0 max_us=660 p95_us=619 steady_mean_us=612 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=995 work_steps=0 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1948 read_mean_ns=16208 pvt_load=1 fixture_fixes=5 fixture_valid=5 fixture_retained_epochs=806 fixture_pvt_mean_us=2034 fixture_pvt_max_us=2035 combined_max_us=2667 recovery_count=5 recovery_max_epochs=5 peak_backlog_bytes=21968 final_backlog_bytes=7160 capture_gaps=0 max_position_m=0.07626 max_velocity_mps=0.001148",
+        "PASS clock=internal channels=8 epochs=1005 first=0 max_us=661 p95_us=619 steady_mean_us=612 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=995 work_steps=0 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1948 read_mean_ns=16218 pvt_load=1 fixture_fixes=5 fixture_valid=5 fixture_retained_epochs=806 fixture_pvt_mean_us=2033 fixture_pvt_max_us=2035 combined_max_us=2667 recovery_count=5 recovery_max_epochs=5 peak_backlog_bytes=21968 final_backlog_bytes=7160 capture_gaps=0 max_position_m=0.07626 max_velocity_mps=0.001148",
+        "PASS clock=internal channels=8 epochs=1005 first=0 max_us=660 p95_us=618 steady_mean_us=612 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=995 work_steps=0 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1948 read_mean_ns=16220 pvt_load=1 fixture_fixes=5 fixture_valid=5 fixture_retained_epochs=806 fixture_pvt_mean_us=2033 fixture_pvt_max_us=2034 combined_max_us=2668 recovery_count=5 recovery_max_epochs=5 peak_backlog_bytes=21980 final_backlog_bytes=7160 capture_gaps=0 max_position_m=0.07626 max_velocity_mps=0.001148"
+      ]
+    },
+    "paired": {
+      "uf2_sha256": "51806acbf4aa8e1cfb04f972f4a2e4dd69e569d15a1445953ff63ce508865f34",
+      "last_channels": [
+        "channel prn=1 sample=16351632 phase_chips=0.073171 doppler_hz=-0.00053 prompt_i=792.12598 prompt_q=-6.46457",
+        "channel prn=2 sample=16351632 phase_chips=36.998014 doppler_hz=0.00003 prompt_i=645.59058 prompt_q=5.82677",
+        "channel prn=3 sample=16351632 phase_chips=73.958954 doppler_hz=0.00015 prompt_i=653.80316 prompt_q=-7.43307",
+        "channel prn=4 sample=16351632 phase_chips=111.025366 doppler_hz=0.00006 prompt_i=906.79529 prompt_q=4.10236",
+        "channel prn=5 sample=16351632 phase_chips=148.099512 doppler_hz=-0.00005 prompt_i=656.53546 prompt_q=3.44094",
+        "channel prn=6 sample=16351632 phase_chips=185.035122 doppler_hz=0.00013 prompt_i=842.85040 prompt_q=-0.60630",
+        "channel prn=7 sample=16351632 phase_chips=222.024390 doppler_hz=0.00034 prompt_i=820.25983 prompt_q=-1.02362",
+        "channel prn=8 sample=16351632 phase_chips=258.984390 doppler_hz=-0.00006 prompt_i=758.30707 prompt_q=5.94488"
+      ],
+      "blind4": "PASS prn=4 lock_sample=7218288 lock_us=441284 end_sample=7529280 elapsed_us=460283 consecutive=20 phase_chips=137.2930 doppler_hz=-0.000 epochs=460 capture_gaps=0 missed=0 stalls=0 clock_timeouts=0 work_steps=91",
+      "profile": [
+        "PASS clock=offline channels=8 epochs=1000 first=0 max_us=662 p95_us=618 steady_mean_us=611 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=990 work_steps=0 isolated_prepare_mean_us=136 isolated_tracker_mean_us=112 isolated_locked=1 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=3456 read_mean_ns=0",
+        "PASS clock=internal channels=1 epochs=1000 first=0 max_us=319 p95_us=314 steady_mean_us=258 missed=0 stalls=0 clock_timeouts=0 max_active=1 locked_mask=1 full_lock_epochs=990 work_steps=206 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=2608 read_mean_ns=16366",
+        "PASS clock=internal channels=4 epochs=1000 first=0 max_us=477 p95_us=468 steady_mean_us=412 missed=0 stalls=0 clock_timeouts=0 max_active=4 locked_mask=15 full_lock_epochs=990 work_steps=154 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1948 read_mean_ns=16364",
+        "PASS clock=internal channels=6 epochs=1000 first=0 max_us=617 p95_us=601 steady_mean_us=546 missed=0 stalls=0 clock_timeouts=0 max_active=6 locked_mask=63 full_lock_epochs=990 work_steps=130 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1948 read_mean_ns=16410",
+        "PASS clock=internal channels=8 epochs=1000 first=0 max_us=661 p95_us=619 steady_mean_us=612 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=990 work_steps=0 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1948 read_mean_ns=16209",
+        "PASS clock=internal channels=8 epochs=1000 first=0 max_us=661 p95_us=618 steady_mean_us=612 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=990 work_steps=0 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1948 read_mean_ns=16167",
+        "PASS clock=internal channels=8 epochs=1000 first=0 max_us=661 p95_us=619 steady_mean_us=612 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=990 work_steps=0 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1948 read_mean_ns=16239",
+        "PASS clock=internal channels=8 epochs=1005 first=0 max_us=661 p95_us=619 steady_mean_us=612 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=995 work_steps=0 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1948 read_mean_ns=16197 pvt_load=1 fixture_fixes=5 fixture_valid=5 fixture_retained_epochs=806 fixture_pvt_mean_us=2034 fixture_pvt_max_us=2036 combined_max_us=2669 recovery_count=5 recovery_max_epochs=5 peak_backlog_bytes=21988 final_backlog_bytes=7160 capture_gaps=0 max_position_m=0.07626 max_velocity_mps=0.001148",
+        "PASS clock=internal channels=8 epochs=1005 first=0 max_us=660 p95_us=619 steady_mean_us=612 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=995 work_steps=0 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1948 read_mean_ns=16221 pvt_load=1 fixture_fixes=5 fixture_valid=5 fixture_retained_epochs=806 fixture_pvt_mean_us=2033 fixture_pvt_max_us=2035 combined_max_us=2667 recovery_count=5 recovery_max_epochs=5 peak_backlog_bytes=21968 final_backlog_bytes=7160 capture_gaps=0 max_position_m=0.07626 max_velocity_mps=0.001148",
+        "PASS clock=internal channels=8 epochs=1005 first=0 max_us=662 p95_us=619 steady_mean_us=612 missed=0 stalls=0 clock_timeouts=0 max_active=8 locked_mask=255 full_lock_epochs=995 work_steps=0 isolated_prepare_mean_us=0 isolated_tracker_mean_us=0 isolated_locked=0 sys_hz=150000000 tracking_cores=2 core0_stack_untouched_bytes=1948 read_mean_ns=16172 pvt_load=1 fixture_fixes=5 fixture_valid=5 fixture_retained_epochs=806 fixture_pvt_mean_us=2033 fixture_pvt_max_us=2035 combined_max_us=2668 recovery_count=5 recovery_max_epochs=5 peak_backlog_bytes=21976 final_backlog_bytes=7152 capture_gaps=0 max_position_m=0.07626 max_velocity_mps=0.001148"
+      ]
+    }
+  },
+  "orbit_prototype": {
+    "file": "pico-ground/split-orbit.csv.gz",
+    "csv_sha256": "f570d8701efbf4d86963dd0d6f4e2178343818bfe5add9df15a7e238f7f7550b",
+    "replay": {
+      "mode": "clocked half-chip USB replay",
+      "epochs": 165000,
+      "compact_sha256": "4904c08f673d102c6b30e01e37f87bdb34654399c5fac8b42418b098188b47ca",
+      "compact_crc32": "87a51e97",
+      "origin": "device elapsed starts after prefill; host elapsed starts at READY",
+      "events": {
+        "first_lock": {
+          "sample_s": 2.0,
+          "device_s": 2.00037,
+          "host_s": 2.0390319580037612
+        },
+        "four_locks": {
+          "sample_s": 6.8,
+          "device_s": 6.800574,
+          "host_s": 6.839164290984627
+        },
+        "first_valid": {
+          "sample_s": 39.2,
+          "device_s": 39.202575,
+          "host_s": 39.240714665997075
+        },
+        "six_used": {
+          "sample_s": 39.2,
+          "device_s": 39.202575,
+          "host_s": 39.240714665997075
+        },
+        "seven_used": {
+          "sample_s": 69.2,
+          "device_s": 69.202947,
+          "host_s": 69.24149250000482
+        }
+      },
+      "status_rows": 825,
+      "valid_rows": 630,
+      "gaps": 0,
+      "motion_window": 100,
+      "device_elapsed_s": 165.003266,
+      "host_elapsed_s": 165.04158525000094,
+      "min_device_status_interval_us": 199897,
+      "max_device_status_interval_us": 201825,
+      "late_us": 3202,
+      "worst_epoch": 127800,
+      "starved": 0,
+      "peak_backlog": 3,
+      "first_valid_host_offset_s": 39.240714665997075,
+      "last_valid_host_offset_s": 165.0408741249994,
+      "longest_valid_streak_reports": 630,
+      "longest_valid_streak_wall_s": 125.80015945900232,
+      "longest_valid_streak_wall_hz": 4.9999936622098495
+    },
+    "uf2_sha256": "05441e72fe6912da4563cbf7d24c5bd1190a9bfd99abd71c2c6d82de2a8df57b",
+    "score": {
+      "status_epochs": 825,
+      "window_fixes": 100,
+      "window_span_s": 19.8,
+      "first_fix_s": 39.2,
+      "first_raw_error_m": 0.3634147400134944,
+      "first_onboard_error_m": 0.3634147400134944,
+      "all_valid": {
+        "epochs": 630,
+        "first_s": 39.2,
+        "raw_p95_m": 1.1292292423095844,
+        "onboard_p95_m": 0.6145513358206925
+      },
+      "full_window": {
+        "epochs": 531,
+        "first_s": 59.0,
+        "raw_p95_m": 1.0545726388550367,
+        "onboard_p95_m": 0.651627585844315
+      },
+      "max_reference_difference_3d_m": 0.0008154359417143289,
+      "max_reference_difference_axis_m": 0.0005813334137201309,
+      "csv_rounding_bound_axis_m": 0.0010495,
+      "matches_reference": true
+    }
+  },
+  "orbit": {
+    "file": "pico-ground/paired-orbit.csv.gz",
+    "csv_sha256": "19c41d5bbb3915b8588b6e4e8df1ed20d7cd2a85531b3cc7796289cd1d5568dd",
+    "replay": {
+      "mode": "clocked half-chip USB replay",
+      "epochs": 165000,
+      "compact_sha256": "4904c08f673d102c6b30e01e37f87bdb34654399c5fac8b42418b098188b47ca",
+      "compact_crc32": "87a51e97",
+      "origin": "device elapsed starts after prefill; host elapsed starts at READY",
+      "events": {
+        "first_lock": {
+          "sample_s": 2.0,
+          "device_s": 2.000373,
+          "host_s": 2.0390932080044877
+        },
+        "four_locks": {
+          "sample_s": 7.8,
+          "device_s": 7.80057,
+          "host_s": 7.839659457997186
+        },
+        "first_valid": {
+          "sample_s": 39.2,
+          "device_s": 39.202452,
+          "host_s": 39.242129207996186
+        },
+        "six_used": {
+          "sample_s": 63.2,
+          "device_s": 63.202724,
+          "host_s": 63.24086108300253
+        },
+        "seven_used": {
+          "sample_s": 69.2,
+          "device_s": 69.202941,
+          "host_s": 69.24084866599878
+        }
+      },
+      "status_rows": 825,
+      "valid_rows": 630,
+      "gaps": 0,
+      "motion_window": 100,
+      "device_elapsed_s": 165.003264,
+      "host_elapsed_s": 165.04294279101305,
+      "min_device_status_interval_us": 199940,
+      "max_device_status_interval_us": 201596,
+      "late_us": 3195,
+      "worst_epoch": 159600,
+      "starved": 0,
+      "peak_backlog": 3,
+      "first_valid_host_offset_s": 39.242129207996186,
+      "last_valid_host_offset_s": 165.0421605409938,
+      "longest_valid_streak_reports": 630,
+      "longest_valid_streak_wall_s": 125.8000313329976,
+      "longest_valid_streak_wall_hz": 4.999998754650644
+    },
+    "uf2_sha256": "c9cf677dabeba9080fdd8caf525c5479a89723c58bf54296e1e855e750b6d1b0",
+    "score": {
+      "status_epochs": 825,
+      "window_fixes": 100,
+      "window_span_s": 19.8,
+      "first_fix_s": 39.2,
+      "first_raw_error_m": 0.8383115541674199,
+      "first_onboard_error_m": 0.8383115541674199,
+      "all_valid": {
+        "epochs": 630,
+        "first_s": 39.2,
+        "raw_p95_m": 2.2825655396818734,
+        "onboard_p95_m": 1.7400840101635064
+      },
+      "full_window": {
+        "epochs": 531,
+        "first_s": 59.0,
+        "raw_p95_m": 0.9137544775284029,
+        "onboard_p95_m": 1.4640359558320677
+      },
+      "max_reference_difference_3d_m": 0.0008720540421433815,
+      "max_reference_difference_axis_m": 0.0005701836198568344,
+      "csv_rounding_bound_axis_m": 0.0010495,
+      "matches_reference": true
+    }
+  },
+  "image": {
+    "ground_uf2_sha256": "74575c9a60ce68ebf25f062b13c7134aac1ce5241098a0919bf65f3941182742",
+    "flash_image_bytes": 433076,
+    "sram_live_elf_bytes": [
+      496948,
+      502060
+    ],
+    "flash_build_static_end": "0x2007f0c8",
+    "ground_bin_sha256": "3c503d3711ddac4d9f871da4e941029dc9e47632ff7dcedfe3645c7c9bbc4c80",
+    "sram_live_elf_bytes_note": "Original and fc0522c ground images, before the serial header delay"
+  },
+  "peripherals": {
+    "clocktest": "PASS stopped_low=1 stopped_high=1 hold_us=10",
+    "continuity": "PASS epochs=70000 samples=1145760000 elapsed_us=69998791 first=114576 last=1145858208 gaps=0 missed=0 stalls=0 clock_timeouts=0",
+    "pairs": "MEASURED samples=163680 errors=0 clock=internal layout=pairs sys_hz=150000000 epochs=10 prep_total_us=1287 pio_prep_total_us=2136 corr_1_4_8_total_us=1007,4033,8071 worst_prep_corr_us=232,534,938 worst_margin_us=768,466,62 worst_pio_margin_us=685,382,-21 checksum=-1034.000",
+    "coarse": "MEASURED samples=163680 errors=0 clock=internal layout=planes sys_hz=150000000 epochs=10 prep_total_us=1287 pio_prep_total_us=3697 corr_1_4_8_total_us=1010,4034,8069 worst_prep_corr_us=232,534,938 worst_margin_us=768,466,62 worst_pio_margin_us=522,220,-184 checksum=3376.000"
+  },
+  "geometry_build": "69a7efe",
+  "ground_usb_fix": "c0e07bb",
+  "geometry": {
+    "file": "pico-ground/geometry-orbit.csv.gz",
+    "csv_sha256": "38dca3aed48e2ac11f3baa129178655c931cc8eb97d23cb5c3caa43f2f1910c4",
+    "replay": {
+      "mode": "clocked half-chip USB replay",
+      "epochs": 165000,
+      "compact_sha256": "4904c08f673d102c6b30e01e37f87bdb34654399c5fac8b42418b098188b47ca",
+      "compact_crc32": "87a51e97",
+      "origin": "device elapsed starts after prefill; host elapsed starts at READY",
+      "events": {
+        "first_lock": {
+          "sample_s": 2.0,
+          "device_s": 2.00037,
+          "host_s": 2.038747417012928
+        },
+        "four_locks": {
+          "sample_s": 7.8,
+          "device_s": 7.800569,
+          "host_s": 7.839636916993186
+        },
+        "first_valid": {
+          "sample_s": 39.2,
+          "device_s": 39.202437,
+          "host_s": 39.24232704201131
+        },
+        "six_used": {
+          "sample_s": 57.2,
+          "device_s": 57.2027,
+          "host_s": 57.23997233301634
+        },
+        "seven_used": {
+          "sample_s": 69.2,
+          "device_s": 69.202939,
+          "host_s": 69.24007299999357
+        }
+      },
+      "status_rows": 825,
+      "valid_rows": 630,
+      "gaps": 0,
+      "motion_window": 100,
+      "geometry_restart": true,
+      "device_elapsed_s": 165.003262,
+      "host_elapsed_s": 165.04252458299743,
+      "min_device_status_interval_us": 199967,
+      "max_device_status_interval_us": 201580,
+      "late_us": 3189,
+      "worst_epoch": 153600,
+      "starved": 0,
+      "peak_backlog": 3,
+      "first_valid_host_offset_s": 39.24232704201131,
+      "last_valid_host_offset_s": 165.04156258300645,
+      "longest_valid_streak_reports": 630,
+      "longest_valid_streak_wall_s": 125.79923554099514,
+      "longest_valid_streak_wall_hz": 5.000030384087851
+    },
+    "uf2_sha256": "68669368854ff5fe03072ddd1341d6f5a9e080c49d81ae7b8c8d85f1720873a6",
+    "score": {
+      "status_epochs": 825,
+      "window_fixes": 100,
+      "window_span_s": 19.8,
+      "first_fix_s": 39.2,
+      "first_raw_error_m": 1.0673017242913367,
+      "first_onboard_error_m": 1.0673017242913367,
+      "all_valid": {
+        "epochs": 630,
+        "first_s": 39.2,
+        "raw_p95_m": 1.0374518198649543,
+        "onboard_p95_m": 0.7517549721563789
+      },
+      "full_window": {
+        "epochs": 531,
+        "first_s": 59.0,
+        "raw_p95_m": 1.0129085898708352,
+        "onboard_p95_m": 0.5784152699644685
+      },
+      "restart_s": [],
+      "same_epochs": {
+        "epochs": 531,
+        "first_s": 59.0,
+        "fixed_p95_m": 0.5784077633788582,
+        "onboard_p95_m": 0.5784152699644685
+      },
+      "max_reference_difference_3d_m": 0.0008786897442805042,
+      "max_reference_difference_axis_m": 0.0006561430636793375,
+      "csv_rounding_bound_axis_m": 0.0010495,
+      "matches_reference": true
+    }
+  },
+  "same_fixes": {
+    "build": "69a7efe",
+    "level": "Pico RAM test of MotionAverage on printed raw fixes and velocities from paired-orbit.csv.gz, no RF or signal processing",
+    "file": "pico-ground/same-fixes.csv.gz",
+    "csv_sha256": "02f921330e026bcbf8900a2c82d19d5ad9869a2bf83a99e232fcc4b57cf6204e",
+    "score": {
+      "status_epochs": 825,
+      "window_fixes": 100,
+      "window_span_s": 19.8,
+      "first_fix_s": 39.2,
+      "first_raw_error_m": 0.8383115541674199,
+      "first_onboard_error_m": 0.8383115541674199,
+      "all_valid": {
+        "epochs": 630,
+        "first_s": 39.2,
+        "raw_p95_m": 2.2825655396818734,
+        "onboard_p95_m": 1.7396656897971134
+      },
+      "full_window": {
+        "epochs": 432,
+        "first_s": 59.0,
+        "raw_p95_m": 0.9240927045562286,
+        "onboard_p95_m": 0.5374992304499738
+      },
+      "restart_s": [
+        63.2
+      ],
+      "same_epochs": {
+        "epochs": 531,
+        "first_s": 59.0,
+        "fixed_p95_m": 1.464359452851738,
+        "onboard_p95_m": 0.5169860755454767
+      },
+      "max_reference_difference_3d_m": 9.529489743379833e-07,
+      "max_reference_difference_axis_m": 9.220093488693237e-07,
+      "csv_rounding_bound_axis_m": 0.0010495,
+      "matches_reference": true
+    }
+  }
+}

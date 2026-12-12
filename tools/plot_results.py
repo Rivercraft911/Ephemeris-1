@@ -406,6 +406,76 @@ def antenna_height_figure(manifest, destination):
     plt.close(fig)
 
 
+def pico_ground_figure(manifest, destination):
+    from compare_ground import rows
+    from score_antenna import fix_errors
+    from iqio import RATE
+
+    runs = json.loads(manifest.read_text())["ground"]
+    sites = json.loads(manifest.with_name("antenna-height.json").read_text())["recordings"]
+    fig = plt.figure(figsize=(9.4, 4.2), layout="constrained")
+    grid = fig.add_gridspec(3, 2, width_ratios=[1.3, 1])
+    error = fig.add_subplot(grid[:, 1])
+    for i, (key, site) in enumerate((("sky", "CTTC"), ("t21", "Tampere 2021"), ("t24", "Tampere 2024"))):
+        ax = fig.add_subplot(grid[i, 0])
+        for run, label, color in (("baseline", "Original search", PALETTE[1]),
+                                  ("paired", "Paired search", PALETTE[0])):
+            status = rows(manifest.parent / runs[key][run]["file"])
+            samples = [int(r["sample"]) for r in status]
+            t = np.asarray(samples) / RATE
+            used = [int(r["sv"]) if r["valid"] == "1" else 0 for r in status]
+            ax.step(t, used, where="post", label=label, color=color, lw=1.6)
+            if key == "t24":
+                fixes = fix_errors(status, np.array(sites[key]["ecef_m"]))
+                dist = [np.hypot(*fixes[k][2:]) if k in fixes else np.nan for k in samples]
+                error.plot(t, dist, label=label, color=color, lw=1.5)
+        ax.set(xlim=(0, 100), ylim=(-.6, 8.6), yticks=[0, 4, 8])
+        ax.text(.02, .85, site, va="top", transform=ax.transAxes, fontsize=8)
+        ax.axvspan(t[-1], 100, color="#888", alpha=.18)
+        ax.grid(alpha=.27)
+        if not i:
+            ax.set_title("Satellites used in each fix")
+        if i < 2:
+            ax.tick_params(labelbottom=False)
+        else:
+            ax.set_xlabel("Seconds from cold start")
+    error.set(title="Tampere 2024", xlabel="Seconds from cold start", ylabel="3D antenna error (m)", ylim=(0, None))
+    error.grid(alpha=.27)
+    fig.legend(*error.get_legend_handles_labels(), loc="outside lower center", ncol=2, frameon=False)
+    fig.savefig(destination / "pico-ground.png", dpi=180)
+    plt.close(fig)
+
+
+def geometry_figure(manifest, destination):
+    from campaign import EARTH_RADIUS, FS, XYZ, circular
+
+    data = json.loads(manifest.read_text())
+    orbit = json.loads(manifest.with_name("motion-average.json").read_text())["orbit"]
+    fig, ax = plt.subplots(figsize=(8.4, 3.1), layout="constrained")
+    inputs = None
+    for key, label, color in (("orbit", "Keep history", PALETTE[1]),
+                              ("same_fixes", "Restart on geometry change", PALETTE[0])):
+        rows = np.genfromtxt(manifest.parent / data[key]["file"], delimiter=",", names=True)
+        rows = rows[rows["valid"] == 1]
+        current = rows[["sample", "sv", "pdop", *("raw_" + k for k in XYZ[:3]), *XYZ[3:]]]
+        if inputs is not None and not np.array_equal(inputs, current):
+            raise ValueError("geometry comparison requires identical measurements")
+        inputs = current
+        t = rows["sample"] / FS
+        truth = circular(EARTH_RADIUS + orbit["altitude_km"] * 1000,
+                         *np.deg2rad([orbit["inclination_deg"], orbit["raan_deg"], orbit["phase_deg"]]), t)[:, :3]
+        xyz = np.column_stack([rows[k] for k in XYZ[:3]])
+        ax.plot(t, np.linalg.norm(xyz-truth, axis=1), lw=1.4, label=label, color=color)
+    change, = data["same_fixes"]["score"]["restart_s"]
+    ax.axvline(change, ls=":", color="#bbb", label=f"Sixth satellite at {change:.1f} s")
+    ax.set(xlim=(39, 95), ylim=(0, None), xlabel="Seconds from cold start", ylabel="3D error (m)",
+           title="550 km replay · same raw fixes and velocities")
+    ax.grid(alpha=.25)
+    fig.legend(*ax.get_legend_handles_labels(), loc="outside lower center", ncol=3, frameon=False)
+    fig.savefig(destination / "geometry-restart.png", dpi=180)
+    plt.close(fig)
+
+
 def position_error_figure(budget, controls, destination):
     orbits = budget["orbits"]
     paired = {r["input_sha256"]: r for r in controls["orbits"]}
@@ -540,6 +610,10 @@ if __name__ == "__main__":
     antenna = a.results.with_name("antenna-height.json")
     if antenna.exists():
         antenna_height_figure(antenna, a.out)
+    paired = a.results.with_name("pico-ground.json")
+    if paired.exists():
+        pico_ground_figure(paired, a.out)
+        geometry_figure(paired, a.out)
     survey = a.results.with_name("flight-survey.json")
     if survey.exists():
         flight_search_figure(json.loads(survey.read_text()), a.out)
