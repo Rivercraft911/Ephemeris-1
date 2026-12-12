@@ -120,7 +120,7 @@ void tracking_worker() {
     static SerialLine line;
     static Measurements measurements;
     uint32_t last_receiver_seq = 0, output_sequence = 0;
-    uint64_t last_status_us = time_us_64(), end_sample = 0;
+    uint64_t last_status_us = time_us_64(), end_sample = 0, header_due = 0;
     bool attached = false, stream_measurements = false, have_block = false;
     for (;;) {
         uint64_t first{};
@@ -135,9 +135,13 @@ void tracking_worker() {
         usb::poll();
         if (!usb::connected()) {
             attached = stream_measurements = measurements.pending = false;
+            header_due = 0;
             line.clear();
-        }
-        else if (!attached) {
+        } else if (!header_due) {
+            // Serial clients can flush input immediately after asserting DTR.
+            // Keep capturing while the host finishes opening the port.
+            header_due = time_us_64() + 50000;
+        } else if (!attached && !line.busy() && time_us_64() >= header_due) {
             char* text = line.begin();
             line.finish(std::snprintf(text, line.capacity, "%s", ephemeris::status_header));
             attached = true;
@@ -148,6 +152,7 @@ void tracking_worker() {
         const bool command = usb::command(cmd, sizeof(cmd));
         bool measure_now = false;
         if (command) {
+            if (!std::strcmp(cmd, "header")) attached = false;
             measure_now = !std::strcmp(cmd, "observables") || !std::strcmp(cmd, "observables on");
             if (!std::strcmp(cmd, "observables on")) stream_measurements = true;
             if (!std::strcmp(cmd, "observables off")) stream_measurements = measurements.pending = false;
