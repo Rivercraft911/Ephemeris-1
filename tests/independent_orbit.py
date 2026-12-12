@@ -82,7 +82,7 @@ def rate_trial(path, motion, seconds):
     return result
 
 
-def score_smoothing(path, motion, seconds, count=40):
+def score_smoothing(path, motion, seconds, count=40, geometry_restart=False):
     """Score raw and device-filtered positions at the same epochs against truth."""
     data, valid, raw, vel = read_fixes(path, seconds)
     if "raw_x_m" not in data.dtype.names or "motion_samples" not in data.dtype.names:
@@ -93,6 +93,18 @@ def score_smoothing(path, motion, seconds, count=40):
     if not np.isfinite(filtered[valid]).all():
         raise ValueError("nonfinite onboard position")
     reference, filled = motion_average(raw, vel, valid, data["gaps"], count)
+    uninterrupted = filled == count
+    if geometry_restart:
+        # Rebuild both filters from raw positions. Hold the evaluation
+        # timestamps fixed even while the shorter history fills again.
+        sv, pdop = data["sv"], data["pdop"]
+        if not np.all(np.isfinite(pdop[valid]) & (pdop[valid] > 0)):
+            raise ValueError("expected positive PDOP for valid fixes")
+        restart = (valid[1:] & valid[:-1] & (np.diff(data["gaps"]) == 0)
+                   & (np.diff(sv) > 0) & (pdop[1:]**2 * 2 < pdop[:-1]**2))
+        boundary = data["gaps"] + np.r_[0, np.cumsum(restart)]
+        fixed = reference
+        reference, filled = motion_average(raw, vel, valid, boundary, count)
     if not np.array_equal(filled, data["motion_samples"]):
         raise ValueError("onboard motion_samples differs from the contiguous valid window")
     diff = filtered - reference
@@ -111,6 +123,14 @@ def score_smoothing(path, motion, seconds, count=40):
                          raw_p95_m=float(np.percentile(raw_error[mask], 95)),
                          onboard_p95_m=float(np.percentile(filtered_error[mask], 95)))
         result[label] = stats
+    if geometry_restart:
+        result["restart_s"] = t[1:][restart].tolist()
+        if uninterrupted.any():
+            baseline = np.linalg.norm(fixed - truth, axis=1)
+            result["same_epochs"] = dict(
+                epochs=int(uninterrupted.sum()), first_s=float(t[uninterrupted][0]),
+                fixed_p95_m=float(np.percentile(baseline[uninterrupted], 95)),
+                onboard_p95_m=float(np.percentile(filtered_error[uninterrupted], 95)))
     # Both positions are rounded to 1 mm and each velocity component to
     # 10 µm/s on USB. The mean propagation time is half the filled window span.
     bounds = 0.001 + 0.000005 * (filled[valid] - 1) / (2 * Q["hz"])
@@ -165,6 +185,7 @@ if __name__ == "__main__":
     opts.add_argument("--compare-position", nargs=2, type=Path, metavar=("REFERENCE", "CANDIDATE"),
                       help="compare positions when every valid epoch uses the same satellites")
     cli.add_argument("--window-fixes", type=int, default=40, help="expected smoother window length for --score-smoothing")
+    cli.add_argument("--geometry-restart", action="store_true", help="verify geometry-aware motion windows")
     cli.add_argument("--seconds", type=int, default=90, help="recording duration")
     cli.add_argument("--offset-s", type=int, default=0, help="seconds discarded before a cold start on this recording")
     cli.add_argument("--altitude-km", type=float, default=550, help="circular orbit altitude")
@@ -185,7 +206,7 @@ if __name__ == "__main__":
                 f, np.column_stack((t, motion(t)[:, :3])), fmt="%.9f", delimiter=","
             )
     elif args.score_smoothing:
-        result = score_smoothing(args.score_smoothing, motion, args.seconds, args.window_fixes)
+        result = score_smoothing(args.score_smoothing, motion, args.seconds, args.window_fixes, args.geometry_restart)
         print(json.dumps(result, indent=2))
         raise SystemExit(0 if result["matches_reference"] else 1)
     elif args.rate_trial:

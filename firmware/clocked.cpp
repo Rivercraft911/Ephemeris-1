@@ -142,7 +142,7 @@ void run(uint32_t expected_crc) {
     char header[384];
 #ifdef EPHEMERIS_MOTION_AVERAGE
     std::snprintf(header, sizeof(header),
-                  "READY CLK1 motion_window=%u\nH %s,raw_x_m,raw_y_m,raw_z_m,motion_samples\n",
+                  "READY CLK1 motion_window=%u geometry_restart=1\nH %s,raw_x_m,raw_y_m,raw_z_m,motion_samples\n",
                   eph::nav::MotionAverage::window, ephemeris::status_header);
 #else
     std::snprintf(header, sizeof(header), "READY CLK1\nH %s\n", ephemeris::status_header);

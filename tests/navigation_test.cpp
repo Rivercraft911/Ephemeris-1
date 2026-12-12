@@ -220,6 +220,23 @@ void motion_average() {
         assert(filter.update(bad, (3+2*i)*step) == 0 && !bad.valid);
         assert(filter.update(fix, (4+2*i)*step) == 1);
     }
+
+    // A new satellite alone or a PDOP change alone keeps the history.
+    filter.reset();
+    fix.pdop = 8.;
+    fix.satellites = 4;
+    assert(filter.update(fix, 0) == 1);
+    fix.pdop = 4.6;
+    assert(filter.update(fix, step) == 2);
+    fix.satellites = 5;
+    fix.pdop = 4.5;
+    assert(filter.update(fix, 2*step) == std::min(window, 3u));
+    fix.satellites = 6;
+    fix.pdop = 2.4;
+    fix.position_m = {1,2,3};
+    assert(filter.update(fix, 3*step) == 1);
+    assert((fix.position_m == Vec3{1,2,3}));
+    assert(filter.update(fix, 4*step) == 2);
 }
 
 void motion_average_long_run() {

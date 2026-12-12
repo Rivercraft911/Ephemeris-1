@@ -68,13 +68,15 @@ class ClockedReplay(unittest.TestCase):
 
 
 class FakePort:
-    def __init__(self, defect=None, used=4, paired=False, valid=(False, False, True), motion_window=None):
+    def __init__(self, defect=None, used=4, paired=False, valid=(False, False, True), motion_window=None,
+                 geometry=False):
         self.defect = defect
         self.used = used
         self.lines = queue.Queue()
         self.received = bytearray()
         self.paired = paired
         self.motion_window = motion_window
+        self.geometry = geometry
         self.valid = valid
         self.epochs = 200 * len(valid)
         self.closed = False
@@ -90,7 +92,7 @@ class FakePort:
             command, epochs, expected = chunk.decode().split()
             self.assert_command = (command, int(epochs), int(expected, 16))
             suffix = "" if self.motion_window is None else f" motion_window={self.motion_window}"
-            self.lines.put("READY CLK1" + suffix)
+            self.lines.put("READY CLK1" + suffix + (" geometry_restart=1" if self.geometry else ""))
             self.lines.put("H " + (MOTION_FIELDS if self.paired else FIELDS))
             return len(chunk)
         self.received.extend(chunk)
@@ -102,6 +104,10 @@ class FakePort:
                 row = [n, sample, 0, mask, mask, mask if valid else 0, int(valid), 1, 0,
                        1, 2, 3, 0, 0, 0, 0, 0, self.used if valid else 0, 1]
                 if self.paired:
+                    if self.geometry:
+                        row[-2:] = [4, 5.0] if n < 3 else [5, 2.4]
+                        if n == 3 and self.defect != "stale_history":
+                            window = 0
                     window = min(self.motion_window or 40, window + 1) if valid else 0
                     raw_x = float("nan") if self.defect == "raw_position" else 1.25
                     row.extend([raw_x, 2.5, 3.75, window + (self.defect == "window")])
@@ -165,6 +171,18 @@ class ClockedSerial(unittest.TestCase):
         self.assertEqual(float(rows[-1]["raw_x_m"]), 1.25)
         self.assertEqual(result["valid_rows"], 42)
         self.assertEqual(result["motion_window"], 40)
+
+    def test_geometry_restart(self):
+        for defect in (None, "stale_history"):
+            port = FakePort(defect, used=5, paired=True, valid=[True]*4, motion_window=100, geometry=True)
+            with tempfile.TemporaryFile() as f:
+                f.write(bytes(COMPACT_BYTES * port.epochs))
+                f.seek(0)
+                if defect:
+                    with self.assertRaisesRegex(ValueError, "motion window"):
+                        run(port, f, io.StringIO())
+                else:
+                    self.assertTrue(run(port, f, io.StringIO())["geometry_restart"])
 
     def test_window_from_firmware(self):
         port = FakePort(paired=True, motion_window=100, valid=[True]*101)
