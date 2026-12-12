@@ -358,6 +358,14 @@ unsigned MotionAverage::update(Fix& fix, uint64_t sample) {
     }
     constexpr auto interval = PositionSmoother::interval_samples;
     const Vec3 raw = fix.position_m;
+    // For equal independent range noise the position variance scales with
+    // PDOP squared. Don't carry the old bias through a large improvement
+    // when a new satellite joins. Use the same precision as the status log.
+    const double pdop = std::round(fix.pdop * 1000.);
+    if (count_ && fix.satellites > previous_satellites_ && pdop > 0 &&
+        2*pdop*pdop < previous_pdop_*previous_pdop_) reset();
+    previous_satellites_ = fix.satellites;
+    previous_pdop_ = pdop;
     if (count_ && sample > previous_sample_ && sample - previous_sample_ == interval) {
         // Innovation is the previous code position transported to this epoch,
         // minus today's raw position. Subtract ECEF coordinates in double;

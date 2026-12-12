@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "capture.hpp"
 #include <algorithm>
-#include <cstring>
 #include "hardware/dma.h"
 #include "hardware/clocks.h"
 #include "hardware/sync.h"
@@ -104,6 +103,15 @@ void Lane::stop() {
 
 void Stream::start() {
     lane_.init(pio0, 0, board::data_base, 4, false);
+    // Mirror the capture channel's write wrap on the read side. The
+    // producer has priority when both channels request the bus.
+    copy_dma_ = dma_claim_unused_channel(true);
+    auto copy = dma_channel_get_default_config(copy_dma_);
+    channel_config_set_transfer_data_size(&copy, DMA_SIZE_32);
+    channel_config_set_read_increment(&copy, true);
+    channel_config_set_write_increment(&copy, true);
+    channel_config_set_ring(&copy, false, ring_bits);
+    dma_channel_set_config(copy_dma_, &copy, false);
     clock_watch_sm_ = pio_claim_unused_sm(pio0, true);
     // After the first rising edge, time each high and low level independently.
     // A pause latches IRQ7 even when the clock recovers before the CPU polls.
@@ -197,6 +205,26 @@ bool Stream::update() {
     return true;
 }
 
+void Stream::copy_epoch(uint32_t* out, unsigned offset) {
+    __dmb();
+    dma_channel_set_read_addr(copy_dma_, ring + offset, false);
+    dma_channel_transfer_to_buffer_now(copy_dma_, out, dma_encode_transfer_count(board::words_per_ms));
+    dma_channel_wait_for_finish_blocking(copy_dma_);
+    __dmb();
+}
+
+bool Stream::check_ring_copy(uint32_t* out) {
+    stop();
+    for (unsigned i = 0; i < ring_words; ++i) ring[i] = i * 0x9e3779b9u;
+    constexpr unsigned seam = ring_words - board::words_per_ms;
+    for (unsigned start : {0u, seam-1, seam, seam+1, ring_words-2, ring_words-1}) {
+        copy_epoch(out, start);
+        for (unsigned i = 0; i < board::words_per_ms; ++i)
+            if (out[i] != ring[(start+i) % ring_words]) return false;
+    }
+    return true;
+}
+
 bool Stream::read(uint32_t* out, uint64_t& first_sample, bool& gap) {
     if (!update()) return false;
     uint64_t available = produced_ - consumed_;
@@ -210,12 +238,7 @@ bool Stream::read(uint32_t* out, uint64_t& first_sample, bool& gap) {
         stats_.missed_blocks += skip;
         discontinuity_ = true;
     }
-    unsigned offset = consumed_ & (ring_words - 1);
-    unsigned first = std::min(board::words_per_ms, ring_words - offset);
-    __dmb();
-    std::memcpy(out, ring + offset, first * sizeof(uint32_t));
-    std::memcpy(out + first, ring, (board::words_per_ms - first) * sizeof(uint32_t));
-    __dmb();
+    copy_epoch(out, consumed_ & (ring_words - 1));
     if (!update()) return false;
     if (produced_ - consumed_ > ring_words) {
         // DMA overtook this copy. Never hand a torn block to the receiver.

@@ -1,5 +1,7 @@
 # Receiver measurements
 
+[Paired cold search, DMA timing and ground accuracy](pico-ground.md) covers the latest Pico Plus 2 runs.
+
 The Pico now reports a velocity-corrected position average at 5 Hz. [Motion-corrected 3D error on hardware](motion-average.md)
 
 The 550 km cold trials measure the time to the first position and to six, seven and eight satellites in a fix. [Orbital fix timing on the Pico](orbit-fix.md)
@@ -40,7 +42,7 @@ In the 550 km simulation the strong-signal survey reached eight tracked satellit
 
 ## Post-lock timing on the Pico Plus 2
 
-The 150 MHz RP2350B has 1,000 µs before the next millisecond of I/Q arrives. At eight locked channels the two-core half-chip tracker averaged **825 µs** and peaked at **872 µs**. An on-chip sample clock drove real PIO and DMA traffic. The receiver processed a repeating synthetic GPS epoch with seeded code phases. Each channel count retained every requested lock for 990 scored epochs and dropped zero input blocks.
+The 150 MHz RP2350B has 1,000 µs before the next millisecond of I/Q arrives. In the original timing run with eight locked channels, the two-core half-chip tracker averaged **825 µs** and peaked at **872 µs**. An on-chip sample clock drove real PIO and DMA traffic. The receiver processed a repeating synthetic GPS epoch with seeded code phases. Each channel count retained every requested lock for 990 scored epochs and dropped zero input blocks.
 
 | Locked GPS channels | Mean processing | Worst processing | Time left at the worst epoch |
 | ---: | ---: | ---: | ---: |

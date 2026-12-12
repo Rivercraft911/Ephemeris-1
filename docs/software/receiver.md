@@ -41,15 +41,17 @@ Each status record includes the common raw sample epoch, cumulative discontinuit
 
 | Resource | Work in the receiver |
 | --- | --- |
-| PIO and DMA | With the front end connected, PIO samples four I/Q bits per clock edge and DMA fills a 32 KiB SRAM ring. |
+| PIO and DMA | With the front end connected, PIO samples four I/Q bits per clock edge and DMA fills a 32 KiB SRAM ring. A second channel copies each millisecond out with the same wrap boundary. |
 | Core 0 | Searches for new satellites in the background with FFT code correlations. Each millisecond, a hardware doorbell interrupts the search to track active slots 1, 3, 5 and 7. |
 | Core 1 | Prepares the shared millisecond of samples and tracks active slots 0, 2, 4 and 6. After the two sets finish, it updates tracking status, decodes LNAV and solves position, velocity and receiver time every 200 ms when enough observations are ready. |
+
+When all eight slots are full, the cores also split the aligned input conversion. Each writes 128 disjoint bytes per sign plane before either starts tracking. [Timing and accuracy](pico-ground.md)
 
 A tracking slot can hold any GPS PRN. In device-clocked USB replay, core 0 also services the USB sample queue and core 1 expands the half-chip signs. Both cores run on the RP2350B at 150 MHz. [Live entry point](../../firmware/main.cpp) · [Doorbell interrupt](../../firmware/tracking_irq.cpp) · [Channel assignments](../../receiver/app.cpp) · [Replay entry point](../../firmware/clocked.cpp)
 
 ### Acquisition and tracking experiments
 
-The cold search sums four independent 1 ms correlation-power surfaces. The code lasts exactly 2,046 acquisition samples. Zero-padding to a 4,096-point FFT computes a linear correlation, so fold its tail at lag 2,046 to obtain the cyclic GPS code correlation. Each Doppler bin shifts the stored data spectrum. Carrier-aided code-phase alignment compensates for the actual timestamp separation between dwells.
+The ground build screens PRNs using [two short, energy-normalized transforms per bin](pico-ground.md) before the full search. The full search sums four independent 1 ms correlation-power surfaces. The code lasts exactly 2,046 acquisition samples. Zero-padding to a 4,096-point FFT computes a linear correlation, so fold its tail at lag 2,046 to obtain the cyclic GPS code correlation. Each Doppler bin shifts the stored data spectrum. Carrier-aided code-phase alignment compensates for the actual timestamp separation between dwells.
 
 A 10 s search at a Doppler rate of 90 Hz/s leaves the original carrier estimate 900 Hz behind. When the first search epoch is at least 1 s old, the receiver takes four fresh epochs and searches every code phase once more, within ±(250 Hz + 150 Hz/s × age) of the candidate carrier, capped at ±5 kHz. Four separate epochs then refine the carrier and code. The native `signal` test holds the acquisition worker for 10 s with continuous input and verifies the current phase and Doppler at −90, 0 and +90 Hz/s. A fourth case removes the signal during the search and verifies that the receiver leaves the channel empty. [Receiver regression](../../tests/signal_test.cpp)
 

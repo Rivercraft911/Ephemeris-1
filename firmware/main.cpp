@@ -19,6 +19,16 @@ constexpr uint32_t warm_cookie = 0x45505731;  // EPW1
 bool warm_restored = false;
 capture::Stream stream;
 alignas(4) uint32_t block[board::words_per_ms];
+// OR the differences from the first ADC nibble, then fold the eight
+// positions within each word. Only run this when the host requests stats.
+unsigned varying_inputs() {
+    const uint32_t repeated = (block[0] & 15u) * 0x11111111u;
+    uint32_t changed = 0;
+    for (auto word : block) changed |= word ^ repeated;
+    changed |= changed >> 16;
+    changed |= changed >> 8;
+    return (changed | (changed >> 4)) & 15u;
+}
 struct Timing {
     uint32_t longest_us{}, t_bins[64]{}, counts{}, dropped_lines{};
     void record(uint32_t us) {
@@ -110,8 +120,8 @@ void tracking_worker() {
     static SerialLine line;
     static Measurements measurements;
     uint32_t last_receiver_seq = 0, output_sequence = 0;
-    uint64_t last_status_us = time_us_64(), end_sample = 0;
-    bool attached = false, stream_measurements = false;
+    uint64_t last_status_us = time_us_64(), end_sample = 0, header_due = 0;
+    bool attached = false, stream_measurements = false, have_block = false;
     for (;;) {
         uint64_t first{};
         bool gap{};
@@ -119,14 +129,19 @@ void tracking_worker() {
             uint64_t start = time_us_64();
             receiver.process(reinterpret_cast<const uint8_t*>(block), first, gap);
             end_sample = first + board::samples_per_ms;
+            have_block = true;
             timing.record(uint32_t(time_us_64() - start));
-        }
+        } else if (!stream.clock_alive()) have_block = false;
         usb::poll();
         if (!usb::connected()) {
             attached = stream_measurements = measurements.pending = false;
+            header_due = 0;
             line.clear();
-        }
-        else if (!attached) {
+        } else if (!header_due) {
+            // Serial clients can flush input immediately after asserting DTR.
+            // Keep capturing while the host finishes opening the port.
+            header_due = time_us_64() + 50000;
+        } else if (!attached && !line.busy() && time_us_64() >= header_due) {
             char* text = line.begin();
             line.finish(std::snprintf(text, line.capacity, "%s", ephemeris::status_header));
             attached = true;
@@ -137,6 +152,7 @@ void tracking_worker() {
         const bool command = usb::command(cmd, sizeof(cmd));
         bool measure_now = false;
         if (command) {
+            if (!std::strcmp(cmd, "header")) attached = false;
             measure_now = !std::strcmp(cmd, "observables") || !std::strcmp(cmd, "observables on");
             if (!std::strcmp(cmd, "observables on")) stream_measurements = true;
             if (!std::strcmp(cmd, "observables off")) stream_measurements = measurements.pending = false;
@@ -157,11 +173,13 @@ void tracking_worker() {
                 line.finish(std::snprintf(text, line.capacity,
                     "#stats blocks=%llu missed=%llu fifo_stalls=%u clock_timeouts=%u "
                     "peak_backlog_bytes=%u process_max_us=%u process_p95_bin50us=%u "
-                    "dropped_usb_lines=%u clock_alive=%u warm_restored=%u tracking_cores=%u",
+                    "dropped_usb_lines=%u clock_alive=%u warm_restored=%u tracking_cores=%u "
+                    "uptime_us=%llu iq_vary=%u",
                     (unsigned long long)s.blocks, (unsigned long long)s.missed_blocks,
                     unsigned(s.fifo_stalls), unsigned(s.clock_timeouts), unsigned(s.peak_backlog_bytes),
                     unsigned(timing.longest_us), timing.percentile95_bin(), unsigned(timing.dropped_lines),
-                    unsigned(stream.clock_alive()), unsigned(warm_restored), board::tracking_cores));
+                    unsigned(stream.clock_alive()), unsigned(warm_restored), board::tracking_cores,
+                    (unsigned long long)time_us_64(), have_block ? varying_inputs() : 0u));
             }
         }
         uint64_t now = time_us_64();

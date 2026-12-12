@@ -132,7 +132,8 @@ private:
     std::array<std::array<float, 3>, window-1> innovations_{};
     Vec3 previous_position_{}, previous_velocity_{};
     uint64_t previous_sample_{};
-    unsigned next_{}, count_{};
+    double previous_pdop_{};
+    unsigned previous_satellites_{}, next_{}, count_{};
 };
 
 // Five-sample causal least-squares line evaluated at the newest Doppler epoch.

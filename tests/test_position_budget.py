@@ -71,6 +71,24 @@ class PositionBudget(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "motion_samples"):
                 score_smoothing(path, motion, 3, 4)
 
+    def test_geometry_restart_scores_the_refill_on_the_same_epochs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "paired.csv"
+            with path.open("w", newline="") as f:
+                writer = csv.writer(f)
+                writer.writerow(("sample", "valid", "gaps", "x_m", "y_m", "z_m", "vx_mps", "vy_mps",
+                                 "vz_mps", "raw_x_m", "raw_y_m", "raw_z_m", "motion_samples", "sv", "pdop"))
+                for i, count in enumerate([1, 2, 1, 2, 2], 1):
+                    x = 8 if i <= 2 else 0
+                    writer.writerow((i*(FS//5), 1, 0, x, 0, 0, 0, 0, 0, x, 0, 0, count,
+                                     4 if x else 5, 5 if x else 2.4))
+            result = score_smoothing(path, lambda t: np.zeros((len(t), 6)), 1, 2, geometry_restart=True)
+            self.assertEqual(result["restart_s"], [.6])
+            self.assertTrue(result["matches_reference"])
+            self.assertEqual(result["full_window"]["epochs"], 3)
+            self.assertEqual(result["same_epochs"]["epochs"], 4)
+            self.assertGreater(result["same_epochs"]["fixed_p95_m"], result["same_epochs"]["onboard_p95_m"])
+
     def test_pairs_require_the_same_satellites(self):
         truth = trajectory(np.arange(1, 6) / 5)
         with tempfile.TemporaryDirectory() as tmp:

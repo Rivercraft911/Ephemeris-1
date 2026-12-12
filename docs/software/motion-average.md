@@ -20,6 +20,8 @@ Each cold start used the same 165 s of simulated GPS L1 C/A I/Q on the 150 MHz P
 
 All five runs delivered **630 consecutive positions at 5 Hz**. The laptop received the first position at 39.24 s each time. The Pico consumed every 1 ms input block, with zero gaps or input starvation. Across the five captures its reported position stayed within 0.88 mm of a separate calculation from the rounded CSV values.
 
+In the current firmware, a new satellite also starts a fresh window if squared PDOP falls by more than half. [Controlled replay on the same fixes](pico-ground.md#orbital-replay)
+
 At first fix there is one position in the window, so both outputs agree. With uninterrupted 5 Hz fixes from 39.2 s, the 40-fix average fills at 47.0 s and the 100-fix average fills at 59.0 s. Invalid fixes and sample discontinuities clear the history. A cold acquisition can select a different set of satellites on each run. Applying both windows offline to each capture from 59.0 s onward isolates the effect of window length. The 100-fix window reduced p95 by 0.022–0.304 m across the five captures. Its highest p95 in that comparison was 0.749 m.
 
 In the second 100-fix run the report ending at 81.0 s still used PRN 26, the instant the simulator removed it. It was gone by 81.2 s. No later report used that satellite, and no navigation solution used unhealthy PRN 22.
@@ -60,7 +62,9 @@ cmake -S firmware -B build/motion -G Ninja -DCMAKE_BUILD_TYPE=Release \
 cmake --build build/motion --target ephemeris_pico ephemeris_clocked_replay
 picotool load -x build/motion/ephemeris_clocked_replay.uf2
 python3 firmware/clocked_replay.py run PORT orbit-165s.bin motion.csv
-python3 tests/independent_orbit.py --score-smoothing motion.csv --seconds 165 --window-fixes 100
+python3 tests/independent_orbit.py --score-smoothing motion.csv --seconds 165 --window-fixes 100 --geometry-restart
 ```
 
 To score the archived runs directly, pass the compressed status CSV to the same scorer. [Generate the independent orbital recording](independent.md#recreate-the-reference-input) · [Prepare the USB waveform](../../firmware/README.md#clocked-iq-replay-on-the-pico)
+
+Omit `--geometry-restart` for earlier recordings made before the geometry check. New clocked runs include `geometry_restart` in their timing report.

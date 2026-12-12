@@ -33,6 +33,7 @@ public:
     void select_clock(unsigned pin);
     void start_at(unsigned clock_pin, uint64_t first_sample);
     bool read(uint32_t* words, uint64_t& first_sample, bool& gap);
+    bool check_ring_copy(uint32_t* words); // profile only, stops capture
     const Statistics& stats() const { return stats_; }
     uint32_t backlog_bytes();
     bool clock_alive() const { return clock_alive_; }
@@ -42,9 +43,11 @@ private:
     uint64_t base_ = 0, produced_ = 0, consumed_ = 0;
     uint64_t last_poll_us_ = 0, last_progress_us_ = 0;
     uint32_t previous_ = 0;
+    unsigned copy_dma_{};
     unsigned clock_watch_sm_{}, clock_watch_offset_{}, clock_pin_ = board::clock_pin;
     bool clock_alive_ = false, discontinuity_ = true;
     void arm_clock_watch();
+    void copy_epoch(uint32_t* out, unsigned offset);
     void restart();
     bool update();
 };

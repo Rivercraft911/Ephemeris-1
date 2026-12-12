@@ -124,8 +124,10 @@ def run(port, source, out):
     send(port, f"clocked {epochs} {crc:08x}\n".encode("ascii"))
     ready = read_line(port)
     motion_window = None
+    geometry_restart = False
     if ready.startswith("READY CLK1 motion_window="):
-        digits = ready.split("=", 1)[1]
+        geometry_restart = ready.endswith(" geometry_restart=1")
+        digits = ready.removesuffix(" geometry_restart=1").split("=", 1)[1]
         if not digits.isdigit() or not 2 <= int(digits) <= 100:
             raise ValueError("unsupported clocked motion window")
         motion_window = int(digits)
@@ -161,6 +163,7 @@ def run(port, source, out):
         if paired != (motion_window is not None):
             raise ValueError("clocked motion window and paired position header disagree")
         window_count = 0
+        previous_sv = previous_pdop = 0
         out.write(header[2:] + "\n")
         while True:
             if errors:
@@ -195,10 +198,15 @@ def run(port, source, out):
                 raise ValueError("invalid channel masks or gap counter")
             valid = row["valid"] == "1"
             if paired:
+                sv, pdop = int(row["sv"]), float(row["pdop"])
                 if not valid or gaps != previous_gaps:
+                    window_count = 0
+                elif (geometry_restart and sv > previous_sv and pdop > 0
+                      and 2 * pdop**2 < previous_pdop**2):
                     window_count = 0
                 if valid:
                     window_count = min(motion_window, window_count + 1)
+                previous_sv, previous_pdop = sv, pdop
                 if (int(row["motion_samples"]) != window_count
                         or not all(math.isfinite(float(row[k])) for k in RAW_POSITION_FIELDS)):
                     raise ValueError("invalid raw position or motion window")
@@ -238,7 +246,7 @@ def run(port, source, out):
         "compact_sha256": sha, "compact_crc32": f"{crc:08x}",
         "origin": "device elapsed starts after prefill; host elapsed starts at READY",
         "events": events, "status_rows": rows, "valid_rows": valid_rows, "gaps": gaps,
-        "motion_window": motion_window,
+        "motion_window": motion_window, "geometry_restart": geometry_restart,
         "device_elapsed_s": int(summary["elapsed_us"])/1e6, "host_elapsed_s": host_offset,
         "min_device_status_interval_us": min_interval, "max_device_status_interval_us": max_interval,
         "late_us": int(summary["late_us"]), "worst_epoch": worst_epoch, "starved": int(summary["starved"]),

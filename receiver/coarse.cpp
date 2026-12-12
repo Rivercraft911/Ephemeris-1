@@ -89,19 +89,21 @@ inline unsigned aligned_sign_bytes(const std::uint8_t* src) {
     return (~bits >> (8 - count)) & (((1u << count) - 1) * 0x101u);
 }
 
-void pack_aligned(const std::uint8_t* src, Epoch& out) {
+void pack_aligned(const std::uint8_t* src, Epoch& out, unsigned first, unsigned end) {
     static_assert(half_chips % 8 == 6);
     auto* i = reinterpret_cast<std::uint8_t*>(out.i.data());
     auto* q = reinterpret_cast<std::uint8_t*>(out.q.data());
-    for (unsigned k = 0; k < half_chips / 8; ++k, src += 32) {
+    src += first * 32;
+    for (unsigned k = first; k < std::min(end, half_chips / 8); ++k, src += 32) {
         const unsigned bits = aligned_sign_bytes<8>(src);
-        *i++ = std::uint8_t(bits);
-        *q++ = std::uint8_t(bits >> 8);
+        i[k] = std::uint8_t(bits);
+        q[k] = std::uint8_t(bits >> 8);
     }
+    if (end <= half_chips / 8) return;
     // The last six half-chips share the last byte. Its high two bits stay zero.
     const unsigned bits = aligned_sign_bytes<6>(src);
-    *i = std::uint8_t(bits);
-    *q = std::uint8_t(bits >> 8);
+    i[half_chips/8] = std::uint8_t(bits);
+    q[half_chips/8] = std::uint8_t(bits >> 8);
 }
 #endif
 
@@ -180,6 +182,14 @@ Replica ca_replica(const Code& code) {
     return out;
 }
 
+#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+void preprocess_half(const std::uint8_t* bytes, Epoch& out, bool second) {
+    static_assert(words_per_epoch % 2 == 0);
+    constexpr unsigned half = 2 * words_per_epoch;
+    pack_aligned(bytes, out, second ? half : 0, second ? 2*half : half);
+}
+#endif
+
 bool preprocess(const PackedBlock& block, Epoch& out) {
     if (!block.bytes || block.size!=bytes_per_ms) return false;
     out.first_sample=block.first_sample;
@@ -187,7 +197,7 @@ bool preprocess(const PackedBlock& block, Epoch& out) {
     switch (block.first_sample&3) {
         case 0:
 #if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
-            pack_aligned(block.bytes,out);
+            pack_aligned(block.bytes, out, 0, words_per_epoch*4);
 #else
             pack_epoch<0>(block.bytes,out);
 #endif
@@ -243,13 +253,16 @@ static Sums interval(const Epoch& epoch, const Replica& code, unsigned first, un
         dither+=0x9e3779b9u;
         index+=advance;
         if (index>=period) index-=period;
-        const unsigned j=bit/32, s=bit%32;
-        const auto* ca=code.words.data()+j;
-        const std::uint64_t window = (std::uint64_t(ca[1])<<32) | ca[0];
-        const auto late=static_cast<std::uint32_t>(window>>s);
-        const auto next=static_cast<std::uint32_t>(((std::uint64_t(ca[2])<<32)|ca[1])>>s);
-        const auto prompt=(late>>1)|(next<<31);
-        const auto early=(late>>2)|(next<<30);
+        // Align the middle replica. Its first bit is one half-chip
+        // ahead of late, so the shift count is always in [0,31].
+        const auto* ca = code.words.data() + bit/32;
+        const unsigned shift = bit%32;
+        const auto low = ca[0] >> shift;
+        const auto high = ca[1] << (31 - shift);
+        const auto late = low | (high << 1);
+        const auto prompt = (low >> 1) | high;
+        const auto tail = shift == 31 ? ca[2] : (ca[1] >> (shift + 1));
+        const auto early = (prompt >> 1) | (tail << 31);
         const auto lo=w==first/32 ? skip : 0;
         const auto hi=std::min(32u,end-32*w);
         const auto valid=(~0u<<lo)&(~0u>>(32-hi));
